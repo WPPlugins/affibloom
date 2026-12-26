@@ -1,0 +1,1471 @@
+/**
+ * The product box (F5, Task 18B): the container, its elements, the price tooltip, the themes and the phone rules
+ * (767.98px and below, and the preview's `.mobile`).
+ *
+ * Styles under Affibloom's class names (ADR-6; the class map is docs/ui/tokens.md, "Product box").
+ * The rules (GPL v2 or later) that a Single box uses: the 8 themes (Lab 18B,
+ * the 2-box themes 18E, the 6-box themes 18F, Llama 18G); stars come with 21A, fields and Pros & Cons with 21B, the
+ * copy button with 21C, SiteStripe with 22E, and the group displays with DT2-DT8. Readers must see a consistent box,
+ * so values are checked against the baselines (tests/fixtures/baselines/variants and
+ * themes, 1 %).
+ *
+ * @package Affibloom
+ */
+
+.affibloom-box * {
+	box-sizing: border-box !important;
+}
+.affibloom-box {
+	color: initial;
+}
+.affibloom-box {
+	box-sizing: border-box !important;
+	position: relative;
+	width: 100%;
+	padding: 0 15px !important;
+	margin: 30px auto !important;
+	overflow: initial !important;
+}
+.affibloom-display {
+	box-sizing: border-box;
+	display: -ms-flexbox;
+	display: flex;
+	-ms-flex-wrap: wrap;
+	flex-wrap: wrap;
+	margin: 0 -15px;
+	font-family: inherit !important;
+	background-color: var(--affibloom-background) !important;
+}
+.affibloom-display.mobile {
+	max-width: 768px;
+}
+.affibloom-display a,
+.affibloom-display a:hover {
+	text-decoration: none !important;
+	font-weight: bold !important;
+	opacity: 1 !important;
+}
+.affibloom-display a:hover {
+	transition: .25s ease;
+}
+.affibloom-image img {
+	display: inline-block !important;
+	max-width: 100% !important;
+	height: auto;
+	max-height: 350px;
+	width: inherit;
+	object-fit: contain;
+	box-shadow: none;
+}
+.affibloom-display.mobile .affibloom-end {
+	line-height: 1;
+}
+.affibloom-display.mobile .affibloom-description {
+	line-height: 1.5;
+}
+.affibloom-box-1,
+.affibloom-box-2,
+.affibloom-box-3,
+.affibloom-box-4,
+.affibloom-box-5,
+.affibloom-box-6 {
+	box-sizing: border-box;
+	position: relative;
+	-ms-flex: 0 0 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+	padding: 0 15px !important;
+}
+.affibloom-box-4 {
+	text-align: right;
+}
+@media (max-width: 767.98px) {
+	.affibloom-box-1,
+	.affibloom-box-2,
+	.affibloom-box-3,
+	.affibloom-box-4,
+	.affibloom-box-5,
+	.affibloom-box-6 {
+		padding: 0 !important;
+	}
+}
+.affibloom-badge {
+	position: absolute;
+	top: -18px;
+	left: -10px;
+	display: inline-block;
+	background-color: var(--affibloom-main);
+	color: var(--affibloom-button-text);
+	z-index: 500;
+	padding: 10px 15px;
+	font-size: 1rem;
+	line-height: 1rem;
+	font-weight: 700;
+	box-shadow: 2px 2px 2px 0 rgba(0,0,0,.14);
+	max-width: 100%;
+}
+.affibloom-badge-text {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.affibloom-badge::after {
+	content: " ";
+	display: block;
+	position: absolute;
+	left: -10px;
+	bottom: -7px;
+	border-color: rgba(0,0,0,0) var(--affibloom-main) rgba(0,0,0,0) rgba(0,0,0,0);
+	border-style: inset solid inset inset;
+	border-width: 0 10px 7px;
+	filter: brightness(50%);
+}
+.affibloom-title,
+a.affibloom-title {
+	display: block;
+	font-size: 30px !important;
+	line-height: 1.25;
+	margin: 10px 0 10px 0 !important;
+	box-shadow: none !important;
+	color: var(--affibloom-title) !important;
+	font-weight: bold;
+}
+.affibloom-price {
+	font-size: 16px;
+	font-weight: bold;
+	margin: 0 0 10px 0 !important;
+	vertical-align: middle;
+}
+.affibloom-price-value {
+	display: inline;
+	margin-right: 10px;
+}
+.affibloom-price strike {
+	font-weight: normal;
+	margin-right: 5px;
+}
+.affibloom-amazon-prime {
+	display: inline-block;
+	padding: 0 6px;
+	border: 1px solid currentColor;
+	border-radius: 3px;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: bold;
+	line-height: 16px;
+	vertical-align: middle;
+}
+.affibloom-amazon-prime::before {
+	content: "Prime";
+}
+.affibloom-amazon-info {
+	display: inline-block;
+	background: url('images/info.svg');
+	margin-left: 3px;
+	width: 12px;
+	height: 12px;
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center center;
+	vertical-align: middle !important;
+	cursor: pointer;
+	position: relative;
+}
+.affibloom-description {
+	font-size: 16px;
+	margin: 0 0 10px 0 !important;
+	overflow-wrap: anywhere;
+}
+.affibloom-description p {
+	margin: 0 0 10px 0 !important;
+}
+.affibloom-description ul,
+.affibloom-description ol {
+	margin: 0 0 10px 10px !important;
+	padding: 0 0 0 40px !important;
+	list-style: inherit !important;
+}
+.affibloom-description li {
+	margin: 0 0 5px 0;
+	display: list-item !important;
+	list-style-type: initial !important;
+	font-size: initial !important;
+}
+.affibloom-image {
+	text-align: center;
+	padding: 0 0 10px 0 !important;
+}
+a.affibloom-button-1,
+a.affibloom-button-2 {
+	font-size: 15px;
+	padding: 10px 15px !important;
+	background: var(--affibloom-button) !important;
+	color: var(--affibloom-button-text) !important;
+	margin: 0 10px 10px 0 !important;
+	text-align: center !important;
+	line-height: initial !important;
+}
+a.affibloom-button-1>:is(span, img, svg, i),
+a.affibloom-button-2>:is(span, img, svg, i) {
+	margin-top: -1em;
+}
+a.affibloom-button-2 {
+	background: var(--affibloom-secondary-button) !important;
+}
+a.affibloom-button-1:hover,
+a.affibloom-button-2:hover {
+	background: var(--affibloom-button) !important;
+	color: var(--affibloom-button-text) !important;
+	transition: .25s ease;
+}
+a.affibloom-button-2:hover {
+	background: var(--affibloom-secondary-button) !important;
+}
+.affibloom-disclosure,
+.affibloom-date {
+	font-size: 12px;
+	font-style: italic;
+	color: #5f6368eb;
+	display: inline;
+}
+.affibloom-disclosure span {
+	line-height: 1.2rem;
+	margin: 0;
+}
+@media (max-width: 767.98px) {
+	.affibloom-description ul,
+	.affibloom-description ol {
+		text-align: left !important;
+	}
+}
+.affibloom-box [data-tooltip] {
+	position: relative;
+	cursor: pointer;
+}
+.affibloom-box [data-tooltip]:before,
+.affibloom-box [data-tooltip]:after {
+	position: absolute;
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity .2s ease-in-out,visibility .2s ease-in-out,transform .2s cubic-bezier(0.71,1.7,0.77,1.24);
+	transform: translate3d(0,0,0);
+	pointer-events: none;
+}
+.affibloom-box [data-tooltip]:hover:before,
+.affibloom-box [data-tooltip]:hover:after,
+.affibloom-box [data-tooltip]:focus:before,
+.affibloom-box [data-tooltip]:focus:after {
+	visibility: visible;
+	opacity: 1;
+}
+.affibloom-box [data-tooltip]:before {
+	z-index: 1001;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+}
+.affibloom-box [data-tooltip]:after {
+	z-index: 1000;
+	padding: 1rem;
+	width: 200px;
+	background-color: var(--affibloom-button);
+	color: var(--affibloom-button-text);
+	content: attr(data-tooltip);
+	border-radius: .5rem;
+	text-align: center;
+	box-shadow: 0 3px 6px rgba(0,0,0,0.20) !important;
+	font-weight: 800 !important;
+	font-size: .8rem;
+}
+.affibloom-box [data-tooltip]:before,
+.affibloom-box [data-tooltip]:after {
+	bottom: 100%;
+	left: 50%;
+}
+.affibloom-box [data-tooltip]:before {
+	margin-left: -6px;
+	margin-bottom: -12px;
+	border-top-color: var(--affibloom-button);
+}
+.affibloom-box [data-tooltip]:after {
+	margin-left: -100px;
+}
+.affibloom-box [data-tooltip]:hover:before,
+.affibloom-box [data-tooltip]:hover:after,
+.affibloom-box [data-tooltip]:focus:before,
+.affibloom-box [data-tooltip]:focus:after {
+	-webkit-transform: translateY(-12px);
+	-moz-transform: translateY(-12px);
+	transform: translateY(-12px);
+}
+.affibloom-box [data-tooltip]:not(:hover):not(:focus)::before,
+.affibloom-box [data-tooltip]:not(:hover):not(:focus)::after {
+	display: none;
+}
+@media (max-width: 767.98px) {
+	.affibloom-box [data-tooltip] {
+		position: unset;
+	}
+}
+.affibloom-lab .affibloom-box-1,
+.affibloom-lab .affibloom-box-2,
+.affibloom-lab .affibloom-box-3 {
+	padding: 0 !important;
+}
+.affibloom-lab .affibloom-badge {
+	left: auto;
+	right: -10px;
+}
+.affibloom-lab .affibloom-badge::after {
+	left: auto;
+	right: 0;
+	border-width: 0 0 7px 10px;
+	border-color: rgba(0,0,0,0) var(--affibloom-main);
+}
+.affibloom-lab .affibloom-image {
+	float: right;
+	margin: 0 0 20px 40px !important;
+}
+.affibloom-lab .affibloom-image img {
+	border-radius: 12px;
+}
+.affibloom-lab a.affibloom-button-1,
+.affibloom-lab a.affibloom-button-2 {
+	display: inline-block;
+	padding: 15px 25px !important;
+	border-radius: 5px;
+	box-shadow: 0 5px 10px 0 rgba(0,0,0,0.2) !important;
+}
+.affibloom-lab a.affibloom-button-1:hover,
+.affibloom-lab a.affibloom-button-2:hover {
+	box-shadow: none !important;
+	transform: translateY(5px);
+}
+@media (max-width: 767.98px) {
+	.affibloom-lab .affibloom-box-1,
+	.affibloom-lab .affibloom-box-2,
+	.affibloom-lab .affibloom-box-3 {
+		-ms-flex: 0 0 100% !important;
+		flex: 0 0 100% !important;
+		max-width: 100% !important;
+		text-align: center !important;
+	}
+	.affibloom-lab .affibloom-image {
+		float: none;
+		display: block !important;
+		margin: 0 0 10px 0 !important;
+	}
+	.affibloom-lab .affibloom-image img {
+		width: 100% !important;
+		height: auto !important;
+		max-width: none !important;
+		max-height: none !important;
+	}
+}
+.affibloom-lab.mobile .affibloom-box-1,
+.affibloom-lab.mobile .affibloom-box-2,
+.affibloom-lab.mobile .affibloom-box-3 {
+	-ms-flex: 0 0 100% !important;
+	flex: 0 0 100% !important;
+	max-width: 100% !important;
+	text-align: center !important;
+}
+.affibloom-lab.mobile .affibloom-image {
+	float: none;
+	display: block !important;
+	margin: 0 0 10px 0 !important;
+}
+.affibloom-lab.mobile .affibloom-image img {
+	width: 100% !important;
+	height: auto !important;
+	max-width: none !important;
+	max-height: none !important;
+}
+
+/*
+ * The grid of a group display (F30 R16, R17, R20; Task DT2), first part: the grid rules that come
+ * before the theme rules, here before the themes too, so a theme's own rule still wins a tie (Llama's
+ * box 2 padding). The theme grid rules and the rest are at the end of this file.
+ */
+.affibloom-grid-row .affibloom-image img { width: 250px; }
+@media (max-width: 767.98px) {
+	.affibloom-grid-wrap .affibloom-stars { display: table-cell !important; }
+	.affibloom-grid-wrap .affibloom-stars { padding-bottom: 10px; }
+	.affibloom-grid-wrap .affibloom-image { display: table-row !important; }
+	.affibloom-grid-wrap .affibloom-image img { float: initial !important; display: inline !important; }
+	.affibloom-grid-wrap .affibloom-price { text-align: left !important; }
+	.affibloom-grid-wrap .affibloom-title { min-height: fit-content !important; }
+	.affibloom-grid-wrap .affibloom-description { width: 100%; }
+}
+.affibloom-grid-row .affibloom-box.affibloom-image-container { margin: 0px auto 20px !important; }
+.affibloom-grid-wrap { margin: 0px; position: relative; }
+.affibloom-grid-row { box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; margin: 0px -15px; position: relative; }
+.affibloom-grid-row .affibloom-display { margin: 0px; }
+.affibloom-grid-row .affibloom-box-1,
+.affibloom-grid-row .affibloom-box-2 { padding: 0px !important; }
+.affibloom-grid-row .affibloom-badge { left: 5px; }
+.affibloom-grid-row .affibloom-disclosure { display: none !important; }
+.affibloom-grid-row .affibloom-date,
+.affibloom-grid-row .affibloom-description { text-align: left !important; }
+.affibloom-grid-2 .affibloom-box { flex: 0 0 50%; max-width: 50%; }
+.affibloom-grid-3 .affibloom-box { flex: 0 0 33.3333%; max-width: 33.3333%; padding: 0px 10px !important; }
+.affibloom-grid-4 .affibloom-box { flex: 0 0 25%; max-width: 25%; }
+.affibloom-grid-5 .affibloom-box { flex: 0 0 20%; max-width: 20%; }
+.affibloom-grid-3 .affibloom-box .affibloom-display { padding: 15px !important; }
+@media (max-width: 767.98px) {
+	.affibloom-grid-row { margin: 0px; }
+	.affibloom-grid-row .affibloom-box { flex: 0 0 100%; max-width: 100%; text-align: center !important; padding: 0px !important; margin: 30px 0px 0px !important; }
+	.affibloom-grid-row .affibloom-badge { left: -10px; }
+}
+
+/*
+ * The list of a group display (F30 R21-R24; Task DT4), first part: the list rules that come before
+ * the theme rules, here before the themes too (cascade order). The theme list rules and the rest are at the end
+ * of this file.
+ */
+.affibloom-list { box-sizing: border-box; display: flex; flex-wrap: wrap; font-family: inherit !important; padding: 0px !important; }
+.affibloom-box.affibloom-list { margin: 40px auto !important; width: 100% !important; }
+ol .affibloom-box.affibloom-list:last-child,
+ul .affibloom-box.affibloom-list:last-child { margin-bottom: 0px !important; }
+.affibloom-list a,
+.affibloom-list a:hover { text-decoration: none !important; font-weight: bold !important; opacity: 1 !important; }
+.affibloom-list a:hover { transition: 0.25s; }
+.affibloom-list .affibloom-image { float: right; max-width: 50% !important; padding: 0px 0px 0px 20px !important; }
+.affibloom-list .affibloom-image img { width: 100%; max-height: 300px !important; max-width: 230px !important; }
+@media (max-width: 767.98px) {
+	.affibloom-list .affibloom-image { float: inherit; max-width: 100% !important; padding: 10px !important; }
+	.affibloom-list .affibloom-description { margin: 10px 0px !important; }
+}
+.affibloom-list .affibloom-box-1,
+.affibloom-list .affibloom-box-2,
+.affibloom-list .affibloom-box-3 { flex: 0 0 50% !important; }
+@media (max-width: 767.98px) {
+	.affibloom-box.affibloom-list .affibloom-box-1,
+	.affibloom-box.affibloom-list .affibloom-box-2,
+	.affibloom-box.affibloom-list .affibloom-box-3 { flex: 0 0 100% !important; text-align: left !important; }
+}
+.affibloom-list .ls-list-title,
+.affibloom-list li { max-width: 70%; }
+.affibloom-list li { line-height: 1.25; font-size: 30px !important; margin: 0px !important; box-shadow: none !important; color: var(--affibloom-title) !important; }
+.affibloom-list .affibloom-fields li,
+.affibloom-list.affibloom-llama .affibloom-fields li { font-size: initial !important; color: initial !important; }
+.affibloom-list-content { width: 100%; }
+.affibloom-list-content .affibloom-image { margin-top: -80px; max-height: 250px; max-width: 30% !important; }
+.affibloom-list-ol { padding-left: 1rem !important; }
+.affibloom-list-style-hide { list-style-type: none !important; }
+.affibloom-list-style-decimal { list-style-type: decimal !important; }
+.affibloom-list-style-circle { list-style-type: circle !important; }
+.affibloom-list-style-square { list-style-type: square !important; }
+.affibloom-list-style-alpha { list-style-type: lower-alpha !important; }
+.affibloom-list-style-roman { list-style-type: lower-roman !important; }
+.affibloom-list .affibloom-description { font-size: inherit; width: 70%; }
+.affibloom-list .affibloom-button-1 { margin-bottom: 10px; display: inline-block; }
+.affibloom-box.affibloom-list .affibloom-description li { text-decoration: initial !important; margin: 0px 0px 5px !important; color: initial !important; }
+@media (max-width: 767.98px) {
+	.affibloom-list .ls-list-title,
+	.affibloom-list li { max-width: inherit; }
+	.affibloom-list li { margin: 0px 0px 10px 15px !important; }
+	.affibloom-list-content .affibloom-image { max-width: inherit !important; }
+	.affibloom-list-ol .affibloom-stars { display: table-cell !important; }
+	.affibloom-list-ol .affibloom-stars { padding-top: 10px; }
+	.affibloom-list-ol .affibloom-image { display: table-row !important; }
+	.affibloom-list-ol .affibloom-image img { float: left; }
+	.affibloom-list-ol .affibloom-price { text-align: left !important; }
+	.affibloom-list-ol .affibloom-title { min-height: fit-content !important; }
+	.affibloom-list-ol .affibloom-description { width: 100%; }
+}
+
+/* The 2-box themes (Task 18E; templates/front/box-2.php): Cutter, Flow, Geek and Splash. */
+.affibloom-box .affibloom-cutter {
+	border: 6px solid var(--affibloom-main);
+	box-shadow: 0 0 5px 0 var(--affibloom-main);
+	padding: 20px !important;
+}
+.affibloom-cutter .affibloom-box-1,
+.affibloom-cutter .affibloom-box-2 {
+	-ms-flex: 0 0 50%;
+	flex: 0 0 50%;
+	max-width: 50%;
+}
+.affibloom-cutter .affibloom-box-1 {
+	padding-left: 0 !important;
+}
+.affibloom-cutter .affibloom-box-2 {
+	padding-right: 0 !important;
+}
+.affibloom-cutter .affibloom-title {
+	text-decoration: underline !important;
+}
+.affibloom-cutter .affibloom-image {
+	display: block;
+	margin: auto;
+}
+.affibloom-cutter a.affibloom-button-1,
+.affibloom-cutter a.affibloom-button-2 {
+	display: block;
+	padding: 20px;
+	border-radius: 7px;
+	width: 100%;
+}
+.affibloom-flow .affibloom-box-1 {
+	-ms-flex: 0 0 30%;
+	flex: 0 0 30%;
+	max-width: 30%;
+	padding: 0 15px 0 0 !important;
+}
+.affibloom-flow .affibloom-box-2 {
+	-ms-flex: 0 0 70%;
+	flex: 0 0 70%;
+	max-width: 70%;
+}
+.affibloom-flow a.affibloom-button-1,
+.affibloom-flow a.affibloom-button-2 {
+	display: inline-block;
+	padding: 20px;
+	margin-bottom: 10px;
+	border-radius: 5px;
+}
+.affibloom-flow .affibloom-badge::after {
+	display: none;
+}
+.affibloom-box .affibloom-geek {
+	border-radius: 8px;
+	border: 1px solid #bdbdbd;
+	overflow: hidden;
+}
+.affibloom-geek .affibloom-box-1 {
+	-ms-flex: 0 0 40%;
+	flex: 0 0 40%;
+	max-width: 40%;
+	order: 2;
+	padding: 0 !important;
+	text-align: right;
+}
+.affibloom-geek .affibloom-box-2 {
+	-ms-flex: 0 0 60%;
+	flex: 0 0 60%;
+	max-width: 60%;
+	order: 1;
+	padding: 20px 30px 10px 30px !important;
+}
+.affibloom-geek .affibloom-image img {
+	width: 100% !important;
+	max-height: none !important;
+}
+.affibloom-geek a.affibloom-button-1,
+.affibloom-geek a.affibloom-button-2 {
+	display: block;
+	padding: 20px;
+	margin-bottom: 10px;
+	border-radius: 5px;
+	max-width: 250px;
+}
+.affibloom-box .affibloom-splash {
+	border: 1px solid #e2e2e2;
+	padding: 25px !important;
+	border-radius: 10px;
+}
+.affibloom-splash .affibloom-box-1 {
+	-ms-flex: 0 0 30% !important;
+	flex: 0 0 30% !important;
+	max-width: 30%;
+	order: 2;
+	-ms-flex-order: 2;
+	padding-right: 0 !important;
+	text-align: center;
+}
+.affibloom-splash .affibloom-box-2 {
+	-ms-flex: 0 0 70% !important;
+	flex: 0 0 70% !important;
+	max-width: 70%;
+	order: 1;
+	-ms-flex-order: 1;
+	padding-left: 0 !important;
+}
+.affibloom-splash a.affibloom-button-1,
+.affibloom-splash a.affibloom-button-2 {
+	display: inline-block;
+	background-color: var(--affibloom-button);
+	color: var(--affibloom-button-text);
+	padding: 15px 25px;
+	border-radius: 5px;
+	box-shadow: 0 5px 10px 0 rgba(0,0,0,0.2) !important;
+}
+.affibloom-splash a.affibloom-button-2 {
+	background-color: var(--affibloom-secondary-button);
+	/* The grid rule for Splash's button 1 and button 2 leaves this
+	   half unscoped, so Single boxes have it too. */
+	margin: 0 0 10px 0 !important;
+}
+.affibloom-splash a.affibloom-button-1:hover,
+.affibloom-splash a.affibloom-button-2:hover {
+	box-shadow: none !important;
+	transform: translateY(3px);
+}
+@media (max-width: 767.98px) {
+	.affibloom-cutter .affibloom-box-1,
+	.affibloom-cutter .affibloom-box-2 {
+		-ms-flex: 0 0 100%;
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+	.affibloom-flow {
+		text-align: center;
+	}
+	.affibloom-flow .affibloom-box-1 {
+		-ms-flex: 0 0 100%;
+		flex: 0 0 100%;
+		max-width: 100%;
+		margin-bottom: 10px;
+	}
+	.affibloom-flow .affibloom-box-2 {
+		-ms-flex: 0 0 100%;
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+	.affibloom-flow .affibloom-image img {
+		width: 100% !important;
+		max-height: none !important;
+	}
+	.affibloom-geek {
+		text-align: center;
+	}
+	.affibloom-geek .affibloom-box-1 {
+		-ms-flex: 0 0 100%;
+		flex: 0 0 100%;
+		max-width: 100%;
+		order: 1;
+	}
+	.affibloom-geek .affibloom-box-2 {
+		-ms-flex: 0 0 100%;
+		flex: 0 0 100%;
+		max-width: 100%;
+		order: 2;
+	}
+	.affibloom-geek .affibloom-image img {
+		width: 100% !important;
+		max-height: none !important;
+	}
+	.affibloom-geek a.affibloom-button-1,
+	.affibloom-geek a.affibloom-button-2 {
+		max-width: none;
+	}
+	.affibloom-splash .affibloom-box-1,
+	.affibloom-splash .affibloom-box-2 {
+		-ms-flex: 0 0 100% !important;
+		flex: 0 0 100% !important;
+		max-width: 100% !important;
+		text-align: center !important;
+	}
+	.affibloom-splash .affibloom-box-1 {
+		-ms-flex-order: 1;
+		order: 1;
+	}
+	.affibloom-splash .affibloom-image {
+		float: none;
+	}
+}
+.affibloom-cutter.mobile .affibloom-box-1,
+.affibloom-cutter.mobile .affibloom-box-2 {
+	-ms-flex: 0 0 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+.affibloom-flow.mobile {
+	text-align: center;
+}
+.affibloom-flow.mobile .affibloom-box-1 {
+	-ms-flex: 0 0 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+	margin-bottom: 10px;
+}
+.affibloom-flow.mobile .affibloom-box-2 {
+	-ms-flex: 0 0 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+.affibloom-flow.mobile .affibloom-image img {
+	width: 100% !important;
+	max-height: none !important;
+}
+.affibloom-geek.mobile {
+	text-align: center;
+}
+.affibloom-geek.mobile .affibloom-box-1 {
+	-ms-flex: 0 0 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+	order: 1;
+}
+.affibloom-geek.mobile .affibloom-box-2 {
+	-ms-flex: 0 0 100%;
+	flex: 0 0 100%;
+	max-width: 100%;
+	order: 2;
+}
+.affibloom-geek.mobile .affibloom-image img {
+	width: 100% !important;
+	max-height: none !important;
+}
+.affibloom-geek.mobile a.affibloom-button-1,
+.affibloom-geek.mobile a.affibloom-button-2 {
+	max-width: none;
+}
+.affibloom-splash.mobile .affibloom-box-1,
+.affibloom-splash.mobile .affibloom-box-2 {
+	-ms-flex: 0 0 100% !important;
+	flex: 0 0 100% !important;
+	max-width: 100% !important;
+	text-align: center !important;
+}
+.affibloom-splash.mobile .affibloom-box-1 {
+	-ms-flex-order: 1;
+	order: 1;
+}
+.affibloom-splash.mobile .affibloom-image {
+	float: none;
+}
+
+/* The 6-box themes (Task 18F; templates/front/box-6.php): Cactus and Money. The grid rules
+   for Cactus's button 1 and button 2 leave their second half unscoped,
+   so Single boxes have it too: kept, after the float it overrides. */
+.affibloom-box .affibloom-cactus {
+	border: 1px solid #e2e2e2;
+	padding: 30px !important;
+	border-radius: 15px;
+}
+.affibloom-cactus .affibloom-box-1,
+.affibloom-cactus .affibloom-box-3,
+.affibloom-cactus .affibloom-box-5 {
+	-ms-flex: 0 0 70% !important;
+	flex: 0 0 70% !important;
+	max-width: 70% !important;
+	padding-left: 0 !important;
+}
+.affibloom-cactus .affibloom-box-2 {
+	-ms-flex: 0 0 30% !important;
+	flex: 0 0 30% !important;
+	max-width: 30% !important;
+	margin-bottom: 15px;
+	padding: 0 0 0 15px !important;
+	text-align: center;
+}
+.affibloom-cactus .affibloom-box-3,
+.affibloom-cactus .affibloom-box-4,
+.affibloom-cactus .affibloom-box-5,
+.affibloom-cactus .affibloom-box-6 {
+	-ms-flex: 0 0 50% !important;
+	flex: 0 0 50% !important;
+	max-width: 50% !important;
+}
+.affibloom-cactus .affibloom-box-6 {
+	text-align: right;
+	padding-right: 0 !important;
+}
+.affibloom-cactus a.affibloom-button-1,
+.affibloom-cactus a.affibloom-button-2 {
+	display: inline-block;
+	padding: 15px 25px;
+	border-radius: 100px;
+	box-shadow: 0 3px 6px rgba(0,0,0,0.20) !important;
+}
+.affibloom-cactus a.affibloom-button-2 {
+	float: right;
+}
+.affibloom-cactus a.affibloom-button-1:hover,
+.affibloom-cactus a.affibloom-button-2:hover {
+	box-shadow: none !important;
+	transform: translateY(3px);
+}
+.affibloom-cactus .affibloom-disclosure,
+.affibloom-cactus .affibloom-date {
+	padding: 10px 0 0 0 !important;
+}
+.affibloom-cactus a.affibloom-button-2 {
+	margin: 0 0 10px 0 !important;
+	float: inherit;
+}
+.affibloom-box .affibloom-money {
+	border: 0;
+	box-shadow: 0 1px 2px 0 rgba(10,16,34,0.4) !important;
+	padding: 20px !important;
+	border-radius: 10px;
+}
+.affibloom-box .affibloom-money:hover {
+	box-shadow: 0 15px 35px rgba(50,50,93,.1), 0 5px 15px rgba(0,0,0,.07) !important;
+	transition: .2s ease;
+}
+.affibloom-money .affibloom-box-1,
+.affibloom-money .affibloom-box-2,
+.affibloom-money .affibloom-box-3,
+.affibloom-money .affibloom-box-4 {
+	padding: 0 10px !important;
+}
+.affibloom-money .affibloom-box-1 {
+	-ms-flex: 0 0 70% !important;
+	flex: 0 0 70% !important;
+	max-width: 70%;
+}
+.affibloom-money .affibloom-box-2 {
+	-ms-flex: 0 0 30% !important;
+	flex: 0 0 30% !important;
+	max-width: 30%;
+	margin-bottom: 15px;
+	text-align: center;
+}
+.affibloom-money .affibloom-box-2 {
+	padding-right: 0 !important;
+}
+.affibloom-money .affibloom-box-5 {
+	padding-left: 10px !important;
+}
+.affibloom-money .affibloom-box-6 {
+	padding-right: 10px !important;
+}
+.affibloom-money .affibloom-box-3,
+.affibloom-money .affibloom-box-4,
+.affibloom-money .affibloom-box-5,
+.affibloom-money .affibloom-box-6 {
+	-ms-flex: 0 0 50% !important;
+	flex: 0 0 50% !important;
+	max-width: 50% !important;
+}
+.affibloom-money .affibloom-box-6 {
+	text-align: right !important;
+}
+.affibloom-money .affibloom-title {
+	font-size: 25px !important;
+	line-height: 2rem;
+}
+.affibloom-money .affibloom-description {
+	margin-bottom: 20px !important;
+}
+.affibloom-money .affibloom-image img {
+	border-radius: 4px;
+}
+.affibloom-money a.affibloom-button-1 {
+	display: inline-block;
+	padding: 20px;
+	text-align: center !important;
+	border-radius: 4px;
+}
+.affibloom-money a.affibloom-button-1:hover {
+	background: var(--affibloom-button-text);
+	color: var(--affibloom-button);
+	box-shadow: inset 0 0 0 3px var(--affibloom-button) !important;
+}
+.affibloom-money a.affibloom-button-2 {
+	display: inline-block;
+	background-color: var(--affibloom-button-text);
+	color: var(--affibloom-secondary-button);
+	padding: 20px;
+	text-align: center !important;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 3px var(--affibloom-secondary-button) !important;
+	float: right;
+}
+.affibloom-money a.affibloom-button-2:hover {
+	background-color: var(--affibloom-secondary-button);
+	color: var(--affibloom-button-text);
+	box-shadow: inset 0 0 0 3px var(--affibloom-secondary-button);
+}
+.affibloom-money a.affibloom-button-2 {
+	margin: 0 0 10px 0 !important;
+	float: inherit;
+}
+@media (max-width: 767.98px) {
+	.affibloom-cactus .affibloom-box-1,
+	.affibloom-cactus .affibloom-box-2,
+	.affibloom-cactus .affibloom-box-3,
+	.affibloom-cactus .affibloom-box-4,
+	.affibloom-cactus .affibloom-box-5,
+	.affibloom-cactus .affibloom-box-6 {
+		-ms-flex: 0 0 100% !important;
+		flex: 0 0 100% !important;
+		max-width: 100% !important;
+		text-align: center !important;
+	}
+	.affibloom-cactus .affibloom-box-2 {
+		-ms-flex-order: -1;
+		order: -1;
+	}
+	.affibloom-cactus a.affibloom-button-2 {
+		float: none;
+	}
+	.affibloom-money .affibloom-box-1 {
+		padding: 0 !important;
+		text-align: left;
+	}
+	.affibloom-money .affibloom-box-2 {
+		padding: 0 0 0 15px !important;
+	}
+	.affibloom-money .affibloom-box-3 {
+		padding: 0 10px 0 0 !important;
+	}
+	.affibloom-money .affibloom-box-4 {
+		padding: 0 0 0 10px !important;
+	}
+	.affibloom-money a.affibloom-button-1,
+	.affibloom-money a.affibloom-button-2 {
+		margin: 0 !important;
+		line-height: 1.3rem;
+		padding: 15px !important;
+	}
+	.affibloom-money .affibloom-title {
+		font-size: 1.3rem !important;
+		line-height: 1.7rem;
+	}
+}
+.affibloom-cactus.mobile .affibloom-box-1,
+.affibloom-cactus.mobile .affibloom-box-2,
+.affibloom-cactus.mobile .affibloom-box-3,
+.affibloom-cactus.mobile .affibloom-box-4,
+.affibloom-cactus.mobile .affibloom-box-5,
+.affibloom-cactus.mobile .affibloom-box-6 {
+	-ms-flex: 0 0 100% !important;
+	flex: 0 0 100% !important;
+	max-width: 100% !important;
+	text-align: center !important;
+}
+.affibloom-cactus.mobile .affibloom-box-2 {
+	-ms-flex-order: -1;
+	order: -1;
+}
+.affibloom-cactus.mobile a.affibloom-button-2 {
+	float: none;
+}
+.affibloom-money.mobile .affibloom-box-1 {
+	padding: 0 !important;
+	text-align: left;
+}
+.affibloom-money.mobile .affibloom-box-2 {
+	padding: 0 0 0 15px !important;
+}
+.affibloom-money.mobile .affibloom-box-3 {
+	padding: 0 10px 0 0 !important;
+}
+.affibloom-money.mobile .affibloom-box-4 {
+	padding: 0 0 0 10px !important;
+}
+.affibloom-money.mobile a.affibloom-button-1,
+.affibloom-money.mobile a.affibloom-button-2 {
+	margin: 0 !important;
+	line-height: 1.3rem;
+	padding: 15px !important;
+}
+.affibloom-money.mobile .affibloom-title {
+	font-size: 1.3rem !important;
+	line-height: 1.7rem;
+}
+
+/* Llama (Task 18G): the 3-box layout (templates/front/box-3.php) with its own look. */
+.affibloom-box .affibloom-llama {
+	border: 1px solid #f3f3f3 !important;
+	padding: 30px !important;
+	border-radius: 0;
+	box-shadow: 0 0 30px rgba(0,0,0,0.1) !important;
+}
+.affibloom-llama .affibloom-image {
+	float: right;
+	width: 200px;
+	margin: 0 0 15px 15px;
+}
+.affibloom-llama .affibloom-box-1,
+.affibloom-llama .affibloom-box-3 {
+	padding: 0 !important;
+}
+.affibloom-llama .affibloom-box-2 {
+	border-top: 1px solid #dedede;
+	padding: 15px 0 0 0 !important;
+	text-align: right;
+}
+.affibloom-llama .affibloom-button-1 {
+	margin: 0 0 10px 0 !important;
+}
+.affibloom-llama .affibloom-title,
+.affibloom-llama .affibloom-price,
+.affibloom-llama .affibloom-description {
+	margin: 0 0 15px 0 !important;
+}
+.affibloom-llama a.affibloom-button-1,
+.affibloom-llama a.affibloom-button-2 {
+	display: inline-block;
+	padding: 15px 25px;
+	border-radius: 0;
+	box-shadow: none !important;
+}
+.affibloom-llama .affibloom-disclosure,
+.affibloom-llama .affibloom-date {
+	display: inline;
+}
+@media (max-width: 767.98px) {
+	.affibloom-llama {
+		padding: 20px;
+		text-align: center !important;
+	}
+	.affibloom-llama .affibloom-box-1,
+	.affibloom-llama .affibloom-box-2,
+	.affibloom-llama .affibloom-box-3,
+	.affibloom-llama .affibloom-box-4,
+	.affibloom-llama .affibloom-box-5,
+	.affibloom-llama .affibloom-box-6 {
+		-ms-flex: 0 0 100% !important;
+		flex: 0 0 100% !important;
+		max-width: 100% !important;
+		text-align: center !important;
+	}
+	.affibloom-llama .affibloom-title {
+		font-size: 20px !important;
+	}
+	.affibloom-llama .affibloom-image {
+		float: none;
+		width: 100% !important;
+		margin: 0 0 10px 0 !important;
+	}
+}
+.affibloom-llama.mobile {
+	padding: 20px;
+	text-align: center !important;
+}
+.affibloom-llama.mobile .affibloom-box-1,
+.affibloom-llama.mobile .affibloom-box-2,
+.affibloom-llama.mobile .affibloom-box-3,
+.affibloom-llama.mobile .affibloom-box-4,
+.affibloom-llama.mobile .affibloom-box-5,
+.affibloom-llama.mobile .affibloom-box-6 {
+	-ms-flex: 0 0 100% !important;
+	flex: 0 0 100% !important;
+	max-width: 100% !important;
+	text-align: center !important;
+}
+.affibloom-llama.mobile .affibloom-title {
+	font-size: 20px !important;
+}
+.affibloom-llama.mobile .affibloom-image {
+	float: none;
+	width: 100% !important;
+	margin: 0 0 10px 0 !important;
+}
+.affibloom-box .affibloom-box-1 h1 a.affibloom-title,
+.affibloom-box .affibloom-box-1 h2 a.affibloom-title,
+.affibloom-box .affibloom-box-1 h3 a.affibloom-title,
+.affibloom-box .affibloom-box-1 h4 a.affibloom-title,
+.affibloom-box .affibloom-box-1 h1 span.affibloom-title,
+.affibloom-box .affibloom-box-1 h2 span.affibloom-title,
+.affibloom-box .affibloom-box-1 h3 span.affibloom-title,
+.affibloom-box .affibloom-box-1 h4 span.affibloom-title {
+	font-size: inherit !important;
+}
+.affibloom-box span[class^="ezoic-"],
+.affibloom-box span[id^="ezoic-"] {
+	display: none !important;
+}
+.affibloom-box .google-auto-placed {
+	display: none;
+}
+/* The Primary Rating's stars (Task 21A): five stars filled to --rating out of 5. The
+   label's float and gap are kept on the label's own rule so the box adds no
+   site-wide utility classes. */
+.affibloom-stars {
+	--rating: 3.5;
+	--percent: calc(var(--rating) / 5 * 100%);
+	display: inline-block;
+	font-size: inherit;
+	line-height: 1;
+	margin: 0 0 10px 0;
+}
+.affibloom-stars::before {
+	content: "\2605\2605\2605\2605\2605";
+	font-family: Times;
+	letter-spacing: 1px;
+	background: linear-gradient(90deg, #fc0 var(--percent), #e2e2e2 var(--percent));
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+.affibloom-stars-value {
+	font-size: 14px;
+}
+.affibloom-stars-label {
+	float: left !important;
+	margin-right: 0.25rem !important;
+}
+
+/* The custom fields block (Task 21B; fields, Pros and Cons and their icons): the
+   names bold, Pros and Cons as icon lists with no theme bullets, lists with their markers. */
+.affibloom-fields {
+	font-size: 16px;
+}
+.affibloom-fields strong {
+	font-weight: 800;
+}
+.affibloom-fields div {
+	margin: 0 0 10px 0;
+	text-align: left;
+}
+.affibloom-fields-pros,
+.affibloom-fields-cons,
+.affibloom-fields-2,
+.affibloom-fields-3 {
+	text-align: left;
+}
+.affibloom-fields-pros ul,
+.affibloom-fields-cons ul,
+.affibloom-fields-2 ul,
+.affibloom-fields-3 ul {
+	margin: 0 0 1rem 0 !important;
+	padding-left: 0 !important;
+}
+.affibloom-fields-pros li,
+.affibloom-fields-cons li {
+	list-style: none !important;
+	margin: 0 5px 0 0 !important;
+}
+.affibloom-fields-2 li,
+.affibloom-fields-3 li {
+	list-style: none !important;
+	margin: 0 5px 0 0 !important;
+	position: relative !important;
+}
+.affibloom-fields-pros li::before,
+.affibloom-fields-cons li::before,
+.affibloom-fields-pros li::after,
+.affibloom-fields-cons li::after,
+.affibloom-fields-2 li::before,
+.affibloom-fields-3 li::before,
+.affibloom-fields-2 li::after,
+.affibloom-fields-3 li::after,
+.affibloom-fields-2 > ul > li::before,
+.affibloom-fields-3 > ul > li::before {
+	content: none !important;
+}
+.affibloom-check {
+	display: inline-block;
+	width: 16px;
+	height: 1.3rem;
+	position: relative;
+	top: 0;
+}
+.affibloom-check .affibloom-check-content {
+	display: inline-block;
+	transform: rotate(45deg);
+	height: 12px;
+	width: 7px;
+	margin-left: 15%;
+	border-bottom: 3px solid var(--affibloom-pros);
+	border-right: 3px solid var(--affibloom-pros);
+}
+.affibloom-x {
+	display: inline-block;
+	width: 12px;
+	height: 16px;
+	line-height: 0;
+	position: relative;
+	top: 9px;
+	margin-right: 4px;
+}
+.affibloom-x .affibloom-x-1,
+.affibloom-x .affibloom-x-2 {
+	display: inline-block;
+	width: 13px;
+	height: 3px;
+	background: var(--affibloom-cons);
+	transform: rotate(45deg);
+	position: absolute;
+	top: 0;
+	left: 0;
+}
+.affibloom-x .affibloom-x-2 {
+	transform: rotate(-45deg);
+}
+.affibloom-fields-single ul.list {
+	list-style-type: disc;
+	padding-left: 20px !important;
+	margin: 0 0 1rem 0 !important;
+}
+.affibloom-fields-single ol.list {
+	list-style-type: decimal;
+	margin: 0 0 1rem 0 !important;
+	padding-left: 20px !important;
+}
+/* The Copy to Clipboard field (Task 21C): the value, then a bare icon button. */
+.affibloom-field-copy-clipboard .affibloom-copy-clipboard-value {
+	vertical-align: middle;
+}
+.affibloom-field-copy-clipboard .affibloom-copy-clipboard-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 0 0 5px;
+	padding: 0;
+	border: 0;
+	background: transparent !important;
+	box-shadow: none !important;
+	vertical-align: middle;
+	line-height: 1;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.affibloom-field-copy-clipboard .affibloom-copy-clipboard-btn:hover,
+.affibloom-field-copy-clipboard .affibloom-copy-clipboard-btn:focus {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+}
+.affibloom-field-copy-clipboard .affibloom-copy-clipboard-btn:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+.affibloom-field-copy-clipboard .affibloom-copy-clipboard-icon {
+	display: block;
+	cursor: pointer;
+	pointer-events: none;
+}
+/* The SiteStripe card (Task 22E): a narrow floated card, its title and price on one
+   line, the image square, button 1 the card's width. */
+.affibloom-box.sitestripe {
+	display: unset;
+	position: unset;
+	width: unset;
+	float: left;
+}
+.affibloom-display.sitestripe {
+	float: left;
+	display: block;
+}
+.affibloom-display.sitestripe a.affibloom-title,
+.affibloom-display.sitestripe .affibloom-price {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+	font-size: 15px !important;
+}
+.affibloom-display.sitestripe a.affibloom-image {
+	display: block;
+	max-height: 100%;
+}
+.affibloom-display.sitestripe a.affibloom-image img {
+	max-height: 100%;
+	aspect-ratio: 1;
+}
+.affibloom-display.sitestripe a.affibloom-button-1,
+.affibloom-display.sitestripe a.affibloom-button-2 {
+	display: block;
+	width: 100%;
+}
+/* A product placed as a lone button or a lone image (Task 18S4; the
+   button and image containers): the button bold, the image centred at its own height. */
+.affibloom-button-container a {
+	text-decoration: none !important;
+	font-weight: bold !important;
+	opacity: 1 !important;
+}
+.affibloom-box.affibloom-image-container {
+	text-align: center;
+	padding: 0;
+}
+.affibloom-image.image-style img {
+	height: auto;
+	max-height: inherit;
+	width: auto;
+	position: inherit;
+}
+
+
+/*
+ * The grid of a group display (F30 R16, R17, R20; Task DT2), second part: the rest of the rules that
+ * name the grid, under Affibloom's names (ADR-6): the classic rows (50/33.3/25/20 %, 250 px images,
+ * full width below 768 px), per-theme title and description sizes and, in both modes, a card's own disclosure hidden.
+ */
+.affibloom-grid-row .affibloom-cactus { padding: 20px !important; }
+.affibloom-grid-row .affibloom-cactus .affibloom-title { font-size: 24px !important; }
+.affibloom-grid-row .affibloom-cactus .affibloom-box-5 { display: none; }
+.affibloom-grid-row .affibloom-cactus .affibloom-box-6 { text-align: left; flex: 0 0 100% !important; max-width: 100% !important; }
+.affibloom-grid-row .affibloom-cactus a.affibloom-button-1 { float: inherit; margin: 0px 0px 10px !important; }
+.affibloom-grid-2 .affibloom-cactus .affibloom-box-1 { padding-right: 10px !important; }
+.affibloom-grid-2 .affibloom-cactus .affibloom-box-3 { padding-left: 0px !important; }
+.affibloom-grid-2 .affibloom-cactus .affibloom-box-4 { padding-right: 0px !important; }
+.affibloom-grid-2 .affibloom-cactus .affibloom-title { margin: 0px 0px 10px !important; }
+.affibloom-grid-3 .affibloom-cactus { text-align: center !important; }
+.affibloom-grid-3 .affibloom-cactus .affibloom-box-1,
+.affibloom-grid-3 .affibloom-cactus .affibloom-box-2,
+.affibloom-grid-3 .affibloom-cactus .affibloom-box-3,
+.affibloom-grid-3 .affibloom-cactus .affibloom-box-4 { flex: 0 0 100% !important; max-width: 100% !important; }
+.affibloom-grid-3 .affibloom-cactus .affibloom-box-2 { order: -1; text-align: center !important; }
+.affibloom-grid-row .affibloom-cutter { padding: 20px; text-align: center; }
+.affibloom-grid-row .affibloom-cutter .affibloom-title { font-size: 24px !important; }
+.affibloom-grid-row .affibloom-cutter .affibloom-box-1,
+.affibloom-grid-row .affibloom-cutter .affibloom-box-2 { flex: 0 0 100%; max-width: 100%; }
+.affibloom-grid-row .affibloom-flow { text-align: center; }
+.affibloom-grid-row .affibloom-flow .affibloom-box-1 { flex: 0 0 100%; max-width: 100%; margin-bottom: 10px; }
+.affibloom-grid-row .affibloom-flow .affibloom-box-2 { flex: 0 0 100%; max-width: 100%; padding: 0px !important; }
+.affibloom-grid-row .affibloom-flow .affibloom-image img { width: 100% !important; max-height: none !important; }
+.affibloom-grid-2 .affibloom-geek .affibloom-box-2 { padding: 0px 15px 5px !important; }
+.affibloom-grid-3 .affibloom-geek .affibloom-box-1,
+.affibloom-grid-3 .affibloom-geek .affibloom-box-2 { padding: 0px !important; }
+.affibloom-grid-row .affibloom-geek { text-align: center; }
+.affibloom-grid-row .affibloom-geek .affibloom-box-1 { flex: 0 0 100%; max-width: 100%; order: 1; }
+.affibloom-grid-row .affibloom-geek .affibloom-box-2 { flex: 0 0 100%; max-width: 100%; order: 2; }
+.affibloom-grid-row .affibloom-geek .affibloom-image img { width: 100% !important; max-height: none !important; }
+.affibloom-grid-row .affibloom-geek a.affibloom-button-1,
+.affibloom-grid-row .affibloom-geek a.affibloom-button-2 { max-width: none; margin: 0px 0px 10px !important; }
+.affibloom-grid-row .affibloom-lab .affibloom-badge,
+.affibloom-grid-row .affibloom-lab .affibloom-badge:hover { left: auto; right: 15px; }
+.affibloom-grid-row .affibloom-lab .affibloom-image { float: none; display: block !important; margin: 0px 0px 10px !important; }
+.affibloom-grid-row .affibloom-lab .affibloom-image img { width: 100% !important; height: auto !important; max-width: none !important; max-height: none !important; }
+.affibloom-grid-row .affibloom-lab .affibloom-title { font-size: 20px !important; }
+.affibloom-grid-row .affibloom-lab .affibloom-description ul,
+.affibloom-grid-row .affibloom-lab .affibloom-description ol { text-align: left !important; }
+.affibloom-grid-row .affibloom-disclosure { display: none; }
+.affibloom-grid-row .affibloom-date { display: inline; vertical-align: middle; }
+@media (max-width: 767.98px) {
+	.affibloom-grid-row .affibloom-lab .affibloom-badge,
+	.affibloom-grid-row .affibloom-lab .affibloom-badge:hover { left: auto; right: 0px; }
+}
+.affibloom-grid-row .affibloom-lab.mobile .affibloom-badge,
+.affibloom-grid-row .affibloom-lab.mobile .affibloom-badge:hover { left: auto; right: 0px; }
+.affibloom-grid-row .affibloom-llama { padding: 20px; text-align: center !important; }
+.affibloom-grid-row .affibloom-llama .affibloom-image { float: none; display: block; width: 100% !important; margin: 0px 0px 10px !important; }
+.affibloom-grid-row .affibloom-llama .affibloom-title { font-size: 30px !important; }
+.affibloom-grid-row .affibloom-llama .affibloom-description ul,
+.affibloom-grid-row .affibloom-llama .affibloom-description ol { text-align: left !important; }
+.affibloom-grid-row .affibloom-llama .affibloom-box-2 { text-align: center !important; }
+.affibloom-grid-row .affibloom-disclosure { display: none; }
+.affibloom-grid-row .affibloom-date { vertical-align: middle; }
+.affibloom-grid-row .affibloom-money { padding: 20px !important; }
+.affibloom-grid-row .affibloom-money .affibloom-title { font-size: 24px !important; }
+.affibloom-grid-row .affibloom-money .affibloom-box-5 { display: none; }
+.affibloom-grid-row .affibloom-money .affibloom-box-6 { flex: 0 0 100% !important; max-width: 100% !important; text-align: left !important; }
+.affibloom-grid-row .affibloom-money a.affibloom-button-1 { float: inherit; margin: 0px 0px 10px !important; }
+.affibloom-grid-2 .affibloom-money .affibloom-box-1 { padding-right: 10px !important; }
+.affibloom-grid-2 .affibloom-money .affibloom-box-3 { padding-left: 0px !important; }
+.affibloom-grid-2 .affibloom-money .affibloom-box-4 { padding-right: 0px !important; }
+.affibloom-grid-2 .affibloom-money .affibloom-title { margin: 0px 0px 10px !important; }
+.affibloom-grid-3 .affibloom-money { text-align: center !important; }
+.affibloom-grid-3 .affibloom-money .affibloom-box-1,
+.affibloom-grid-3 .affibloom-money .affibloom-box-2,
+.affibloom-grid-3 .affibloom-money .affibloom-box-3,
+.affibloom-grid-3 .affibloom-money .affibloom-box-4 { flex: 0 0 100% !important; max-width: 100% !important; }
+.affibloom-grid-3 .affibloom-money .affibloom-box-2 { order: -1; text-align: center !important; }
+.affibloom-grid-row .affibloom-splash .affibloom-box-1,
+.affibloom-grid-row .affibloom-splash .affibloom-box-2 { max-width: 100%; flex: 0 0 100% !important; }
+.affibloom-grid-row .affibloom-splash .affibloom-box-1 { order: 1; padding: 0px !important; }
+.affibloom-grid-row .affibloom-splash .affibloom-box-2 { padding: 0px !important; }
+.affibloom-grid-row .affibloom-splash { padding: 20px; text-align: center !important; }
+.affibloom-grid-row .affibloom-splash .affibloom-image { margin: 0px 0px 10px !important; }
+.affibloom-grid-row .affibloom-splash .affibloom-title { font-size: 20px !important; }
+.affibloom-grid-row .affibloom-splash .affibloom-description ul,
+.affibloom-grid-row .affibloom-splash .affibloom-description ol { text-align: left !important; }
+.affibloom-grid-row .affibloom-splash a.affibloom-button-1 { margin: 0px 0px 10px !important; }
+.affibloom-grid-wrap { width: 100%; margin: 0px auto; }
+#demo_display_box .affibloom-grid-row .affibloom-stars { display: none; }
+.affibloom-grid-row .affibloom-title { min-height: 65px; }
+.affibloom-grid-row .affibloom-cactus .affibloom-title { min-height: 65px; }
+.affibloom-grid-row .affibloom-flow .affibloom-title,
+.affibloom-grid-row .affibloom-geek .affibloom-title { min-height: 110px; }
+.affibloom-grid-row .affibloom-lab .affibloom-title { min-height: 50px; }
+.affibloom-grid-row .affibloom-llama .affibloom-title { min-height: 110px; }
+.affibloom-grid-row .affibloom-splash .affibloom-title { min-height: 50px; }
+.affibloom-grid-row .affibloom-description { min-height: 170px; }
+.affibloom-grid-row .affibloom-cutter .affibloom-description { min-height: 155px; }
+.affibloom-grid-row .affibloom-lab .affibloom-description { min-height: 150px; }
+@media screen and (max-width: 1300px) {
+	.affibloom-grid-row .affibloom-money .affibloom-title { min-height: 100px; }
+	.affibloom-grid-row .affibloom-cutter .affibloom-title { min-height: 100px; }
+	.affibloom-grid-row .affibloom-cactus .affibloom-title { min-height: 95px; }
+	.affibloom-grid-row .affibloom-flow .affibloom-title { min-height: 120px; }
+	.affibloom-grid-row .affibloom-geek .affibloom-title { min-height: 150px; }
+	.affibloom-grid-row .affibloom-lab .affibloom-title { min-height: 50px; }
+	.affibloom-grid-row .affibloom-llama .affibloom-title { min-height: 110px; }
+	.affibloom-grid-row .affibloom-splash .affibloom-description { min-height: 170px; }
+	.affibloom-grid-row .affibloom-flow .affibloom-description { min-height: 195px; }
+	.affibloom-grid-row .affibloom-cactus .affibloom-description { min-height: 195px; }
+	.affibloom-grid-row .affibloom-geek .affibloom-description { min-height: 225px; }
+	.affibloom-grid-row .affibloom-lab .affibloom-description { min-height: 170px; }
+	.affibloom-grid-row .affibloom-llama .affibloom-description { min-height: 200px; }
+	.affibloom-grid-row .affibloom-money .affibloom-description { min-height: 195px; }
+	.affibloom-grid-row .affibloom-cutter .affibloom-description { min-height: 195px; }
+}
+@media screen and (max-width: 1200px) {
+	.affibloom-grid-row .affibloom-title { min-height: 160px; }
+	.affibloom-grid-row .affibloom-splash .affibloom-title { min-height: 80px; }
+	.affibloom-grid-row .affibloom-geek .affibloom-title { min-height: 185px; }
+	.affibloom-grid-row .affibloom-money .affibloom-title { min-height: 105px; }
+	.affibloom-grid-row .affibloom-cactus .affibloom-title { min-height: 95px; }
+	.affibloom-grid-row .affibloom-cutter .affibloom-title { min-height: 95px; }
+	.affibloom-grid-row .affibloom-flow .affibloom-title { min-height: 150px; }
+	.affibloom-grid-row .affibloom-llama .affibloom-title { min-height: 150px; }
+	.affibloom-grid-row .affibloom-description { min-height: 210px; }
+	.affibloom-grid-row .affibloom-splash .affibloom-description { min-height: 200px; }
+	.affibloom-grid-row .affibloom-cutter .affibloom-description { min-height: 240px; }
+	.affibloom-grid-row .affibloom-flow .affibloom-description { min-height: 220px; }
+	.affibloom-grid-row .affibloom-money .affibloom-description { min-height: 220px; }
+	.affibloom-grid-row .affibloom-cactus .affibloom-description { min-height: 220px; }
+	.affibloom-grid-row .affibloom-geek .affibloom-description { min-height: 245px; }
+	.affibloom-grid-row .affibloom-lab .affibloom-description { min-height: 195px; }
+	.affibloom-grid-row .affibloom-llama .affibloom-description { min-height: 220px; }
+}
+
+/*
+ * The list of a group display (F30 R21-R24; Task DT4), second part: the rest of the list rules,
+ * under Affibloom's names (ADR-6; the list title is .affibloom-list-title): the 40 px card
+ * margins, the 30 px titles at 70 %, the image floated right (at most 230 x 300 px, pulled up 80 px), the bullet
+ * styles and, below 768 px, full widths with the image unfloated.
+ */
+.affibloom-cactus .affibloom-list-content .affibloom-image { max-width: 30% !important; margin-top: -50px; }
+@media (max-width: 767.98px) {
+	.affibloom-list-content .affibloom-cactus .affibloom-image { max-width: 100% !important; }
+}
+.affibloom-list-content .affibloom-cactus.mobile .affibloom-image { max-width: 100% !important; }
+.affibloom-list.affibloom-cutter li { text-decoration: underline !important; }
+.affibloom-cutter .affibloom-list-content a.affibloom-button-1,
+.affibloom-cutter .affibloom-list-content a.affibloom-button-2 { width: 50%; }
+.affibloom-list.affibloom-cutter .affibloom-fields-pros li,
+.affibloom-list.affibloom-cutter .affibloom-fields-cons li { text-decoration: none !important; }
+@media (max-width: 767.98px) {
+	.affibloom-cutter .affibloom-list-content a.affibloom-button-1,
+	.affibloom-cutter .affibloom-list-content a.affibloom-button-2 { width: 100%; }
+}
+.affibloom-cutter.mobile .affibloom-list-content a.affibloom-button-1,
+.affibloom-cutter.mobile .affibloom-list-content a.affibloom-button-2 { width: 100%; }
+.affibloom-list.affibloom-lab .affibloom-image { margin: 0px !important; }
+.affibloom-list.affibloom-lab .affibloom-fields-pros li,
+.affibloom-list.affibloom-lab .affibloom-fields-cons li { font-size: inherit !important; }
+.affibloom-list.affibloom-llama .affibloom-box-2 { border: 0px !important; }
+@media (max-width: 767.98px) {
+	.affibloom-list.affibloom-llama li { font-size: 20px !important; }
+}
+.affibloom-list.affibloom-llama.mobile li { font-size: 20px !important; }
+.affibloom-list.affibloom-money .affibloom-box-1 { max-width: 70%; flex: 0 0 70% !important; }
+.affibloom-list.affibloom-money .affibloom-box-2 { max-width: 30%; margin-bottom: 15px; text-align: center; flex: 0 0 30% !important; }
+.affibloom-list.affibloom-money .affibloom-box-2 { padding: 0px !important; }
+.affibloom-list.affibloom-money a.affibloom-button-2 { float: initial; }
+.affibloom-money .affibloom-list-content .affibloom-image { max-width: 30% !important; }
+@media (max-width: 767.98px) {
+	.affibloom-list.affibloom-money li { font-size: 1.3rem !important; line-height: 1.7rem; }
+}
+.affibloom-list.affibloom-money.mobile li { font-size: 1.3rem !important; line-height: 1.7rem; }
+.affibloom-list.affibloom-splash .affibloom-box-2 { max-width: 30%; order: 2; text-align: center; flex: 0 0 30% !important; padding-right: 0px !important; }
+.affibloom-list.affibloom-splash .affibloom-box-1 { max-width: 70%; order: 1; flex: 0 0 70% !important; padding-left: 0px !important; }
+.affibloom-list.affibloom-splash .affibloom-box-2 { padding: 0px !important; }
+.affibloom-list.affibloom-splash .affibloom-image { margin-top: -40px; }
+.affibloom-list.h1 > li h1 a.affibloom-title,
+.affibloom-list.h2 > li h2 a.affibloom-title,
+.affibloom-list.h3 > li h3 a.affibloom-title,
+.affibloom-list.h4 > li h4 a.affibloom-title,
+.affibloom-list.h1 > li h1 span.affibloom-title,
+.affibloom-list.h2 > li h2 span.affibloom-title,
+.affibloom-list.h3 > li h3 span.affibloom-title,
+.affibloom-list.h4 > li h4 span.affibloom-title { font-size: inherit !important; }
+.affibloom-list.h1 > li { font-size: 2em !important; }
+.affibloom-list.h2 > li { font-size: 1.5em !important; }
+.affibloom-list.h3 > li { font-size: 1.17em !important; }
+.affibloom-list.h4 > li { font-size: 1em !important; }
+
+/* A stored AI text (F30 R43; Task DT9): its container without padding. */
+.affibloom-box.affibloom-ai {
+	padding: 0 !important;
+}

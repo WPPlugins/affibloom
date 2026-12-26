@@ -1,0 +1,85 @@
+/*
+ * Fields (F26): the Fields list and, from Task FL2, a field's page. Aurora's tokens; a table with
+ * Name, Type and Usage. Kept in its own file so the Fields screens do not share a stylesheet that other tasks edit.
+ */
+
+/* The Fields list: Name (bold, its description under it), Type (an icon), Usage (a number). */
+.affibloom-table.affibloom-table--fields { min-width: 0; }
+.affibloom-table--fields .affibloom-col-type { width: 110px; text-align: center; }
+.affibloom-table--fields .affibloom-col-usage { width: 110px; text-align: center; }
+.affibloom-table--fields th.affibloom-col-type .affibloom-th,
+.affibloom-table--fields th.affibloom-col-usage .affibloom-th { align-items: center; }
+.affibloom-table--fields td.affibloom-col-usage { color: var(--affibloom-ink-900); font-weight: 700; }
+.affibloom-table--fields td.affibloom-col-name { overflow-wrap: anywhere; }
+.affibloom-table--fields .affibloom-row__name { display: block; }
+.affibloom-row__description { display: block; margin-top: 2px; color: var(--affibloom-ink-600); font-size: 13px; line-height: 19px; }
+.affibloom-type-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--affibloom-radius-nav);
+	background: var(--affibloom-brand-50);
+	color: var(--affibloom-brand-600);
+}
+.affibloom-type-icon .affibloom-icon { width: 18px; height: 18px; }
+
+
+/* "Manage Fields" in the Add Field dialog: a link that opens the Fields list in a new tab. */
+.affibloom-admin .affibloom-field-modal__manage { color: var(--affibloom-brand-600); font-weight: 600; text-decoration: none; }
+.affibloom-admin .affibloom-field-modal__manage:hover { text-decoration: underline; }
+.affibloom-admin .affibloom-field-modal__manage:focus-visible { outline: 2px solid var(--affibloom-brand-600); outline-offset: 2px; }
+.affibloom-field-modal__manage .affibloom-icon { width: 14px; height: 14px; }
+
+/* A field's Links tab: Image (50px), Link Name, Permalink. */
+.affibloom-table.affibloom-table--field-links { min-width: 0; }
+.affibloom-table--field-links .affibloom-col-image { width: 96px; text-align: center; }
+.affibloom-table--field-links th.affibloom-col-image .affibloom-th { align-items: center; }
+.affibloom-table--field-links .affibloom-col-name { width: 42%; overflow-wrap: anywhere; }
+.affibloom-table--field-links td.affibloom-col-permalink { color: var(--affibloom-ink-700); font-size: 14px; overflow-wrap: anywhere; }
+.affibloom-table--field-links .affibloom-thumb { width: 50px; height: 50px; }
+.affibloom-table--field-links .affibloom-row__name { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+.affibloom-admin .affibloom-table--field-links .affibloom-row__name { text-decoration: none; }
+.affibloom-admin .affibloom-table--field-links .affibloom-row__name:hover { text-decoration: underline; }
+/* The number on the Links tab (a badge). */
+.affibloom-tabs__count {
+	display: inline-block;
+	min-width: 20px;
+	margin-left: 6px;
+	padding: 0 6px;
+	border-radius: 10px;
+	background: var(--affibloom-white);
+	color: var(--affibloom-ink-600);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+}
+.affibloom-tabs__tab.is-active .affibloom-tabs__count { background: var(--affibloom-brand-50); color: var(--affibloom-brand-700, var(--affibloom-brand-600)); }
+
+@media (max-width: 782px) {
+	.affibloom-table--field-links .affibloom-col-image { width: 72px; padding-right: 8px; padding-left: 16px; }
+	.affibloom-table--field-links .affibloom-col-name { width: 40%; }
+	.affibloom-table--field-links td.affibloom-col-permalink { font-size: 13px; }
+	/* Save Changes fills the width on a phone (admin.css), so Delete This Field goes under it instead of beside it. */
+	.affibloom-fieldpage .affibloom-card__foot--split { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
+	.affibloom-fieldpage .affibloom-card__foot--split .affibloom-link-button { justify-content: center; }
+	.affibloom-table--fields .affibloom-col-type,
+	.affibloom-table--fields .affibloom-col-usage { width: 72px; }
+}
+
+/* A field's form: Title and Type side by side, Description below, filling the card as the
+   group's form does (the user, 2026-11-17: no empty half beside the fields). */
+.affibloom-fieldform__fields { display: grid; gap: 20px; padding-top: 28px; padding-bottom: 28px; }
+.affibloom-fieldpage .affibloom-card__foot { justify-content: flex-end; align-items: center; }
+.affibloom-fieldpage .affibloom-card__foot--split { justify-content: space-between; }
+.affibloom-fieldform__note { margin: 0; padding: 12px 14px; border-radius: var(--affibloom-radius-nav); background: var(--affibloom-brand-50); color: var(--affibloom-ink-700); font-size: 13px; line-height: 19px; }
+.affibloom-fieldform__fields .affibloom-input:disabled { background: var(--affibloom-subtle); color: var(--affibloom-ink-600); cursor: not-allowed; }
+.affibloom-link-button .affibloom-icon { width: 16px; height: 16px; }
+
+/* A row of the Fields list opens its field: the name is the link and stretches over the row (as Groups' rows do). */
+.affibloom-table--fields tbody tr { position: relative; cursor: pointer; }
+.affibloom-admin .affibloom-table--fields .affibloom-row__link { text-decoration: none; }
+.affibloom-admin .affibloom-table--fields .affibloom-row__link:hover { text-decoration: underline; }
+.affibloom-table--fields .affibloom-row__link::after { content: ""; position: absolute; inset: 0; }
+.affibloom-table--fields .affibloom-row__link:focus-visible { outline: 2px solid var(--affibloom-brand-600); outline-offset: -2px; }

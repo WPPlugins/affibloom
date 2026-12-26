@@ -1,0 +1,228 @@
+<?php
+/**
+ * The Opportunities screen.
+ *
+ * @package Affibloom
+ */
+
+declare( strict_types=1 );
+
+namespace Affibloom\Interface\Admin;
+
+use Affibloom\Application\Opportunities\ContentExport;
+use Affibloom\Application\Opportunities\IntroBoxes;
+use Affibloom\Application\Opportunities\OpportunityQueryBuilder;
+use Affibloom\Application\Opportunities\OpportunityService;
+use Affibloom\Application\Products\ProductService;
+use Affibloom\Domain\Opportunity\ContentFilter;
+use Affibloom\Domain\Opportunity\OpportunityPage;
+use Affibloom\Domain\Opportunity\OpportunityQuery;
+use Affibloom\Interface\Template;
+
+/**
+ * Opportunities (F22 R1-R28, D1-D8; Tasks O1-O3): `admin.php?page=affibloom-opportunities` with `tab=links` (Link
+ * Opportunities, the default; `&product=<id>` is "Filter by Link"), `tab=domains` (Domain Opportunities),
+ * `tab=domain&domain=<d>` (Detected Links), `tab=content` (Content Opportunities, with its filter bar's arguments) and
+ * `tab=post&post=<id>` (a post's links; every post's without one). The page prints the first list; opportunities.js redraws it in place (D3).
+ */
+final class OpportunitiesScreen {
+
+	/** The admin page slug. */
+	public const SLUG = 'affibloom-opportunities';
+
+	/**
+	 * Builds the screen.
+	 *
+	 * @param Template           $template      Template renderer.
+	 * @param OpportunityService $opportunities The lists.
+	 * @param IntroBoxes         $intros        The intro boxes.
+	 * @param ProductService     $products      The "Filter by Link" product's name.
+	 * @param ContentExport|null $export        Content's Export CSV button: how many anchors (R58; Task O9).
+	 */
+	public function __construct( private Template $template, private OpportunityService $opportunities, private IntroBoxes $intros, private ProductService $products, private ?ContentExport $export = null ) {}
+
+	/**
+	 * A list's address with its search, sort, page and filter; the defaults are left out.
+	 *
+	 * @param OpportunityQuery   $query  The list.
+	 * @param int|null           $page   Another page than the query's; null for its own.
+	 * @param string             $domain Detected Links' domain.
+	 * @param ContentFilter|null $filter Content's filter bar.
+	 * @param int                $post   A post's links' post.
+	 */
+	public static function url( OpportunityQuery $query, ?int $page = null, string $domain = '', ?ContentFilter $filter = null, int $post = 0 ): string {
+		$args = array( 'page' => self::SLUG ) + ( null === $filter ? array() : $filter->args() );
+		if ( $post > 0 ) {
+			$args['post'] = $post;
+		}
+		if ( OpportunityQuery::LINKS !== $query->kind ) {
+			$args['tab'] = $query->kind;
+		}
+		if ( '' !== $domain ) {
+			$args['domain'] = rawurlencode( $domain );
+		}
+		if ( '' !== $query->search ) {
+			$args['s'] = rawurlencode( $query->search );
+		}
+		if ( '' !== $query->orderby ) {
+			$args['orderby'] = $query->orderby;
+			$args['order']   = $query->order;
+		}
+		if ( $query->product > 0 ) {
+			$args['product'] = $query->product;
+		}
+		$page = $page ?? $query->page;
+		if ( $page > 1 ) {
+			$args['paged'] = $page;
+		}
+
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * "Edit in post" (F22 N1-B; Task O10): the post's editor, told which link to select (assets/editor/select-location.js).
+	 *
+	 * @param int $host_id The post.
+	 * @param int $row     The link's index row.
+	 */
+	public static function edit_in_post_url( int $host_id, int $row ): string {
+		$edit = (string) get_edit_post_link( $host_id, 'raw' );
+
+		return '' === $edit ? '' : add_query_arg(
+			array(
+				'affibloom_location' => $row,
+				'affibloom_nonce'    => wp_create_nonce( 'affibloom_location_' . $row ),
+			),
+			$edit
+		);
+	}
+
+	/**
+	 * The list a request asks for.
+	 *
+	 * @param string $kind    Which list (OpportunityQuery's constants).
+	 * @param string $search  The search.
+	 * @param string $orderby The sort column.
+	 * @param string $order   The direction.
+	 * @param int    $page    The page.
+	 * @param int    $product The "Filter by Link" product, 0 for none.
+	 */
+	public static function query( string $kind, string $search, string $orderby, string $order, int $page, int $product = 0 ): OpportunityQuery {
+		return OpportunityQueryBuilder::query( $kind, $search, $orderby, $order, $page, $product );
+	}
+
+	/**
+	 * A list's page, as the screen and the route draw it.
+	 *
+	 * @param OpportunityQuery   $query  The list.
+	 * @param string             $domain Detected Links' domain.
+	 * @param ContentFilter|null $filter Content's filter bar.
+	 * @param int                $post   A post's links' post.
+	 */
+	public function page( OpportunityQuery $query, string $domain = '', ?ContentFilter $filter = null, int $post = 0 ): OpportunityPage {
+		return ( new OpportunityQueryBuilder( $this->opportunities ) )->page( $query, $domain, $filter ?? new ContentFilter(), $post, time() );
+	}
+
+	/**
+	 * Content's filter bar from a request's values.
+	 *
+	 * @param string $show       Show.
+	 * @param string $post_type  Post type.
+	 * @param int    $category   Category.
+	 * @param int    $min_clicks Min link clicks.
+	 */
+	public static function filter( string $show, string $post_type, int $category, int $min_clicks ): ContentFilter {
+		return OpportunityQueryBuilder::filter( $show, $post_type, $category, $min_clicks );
+	}
+
+	/**
+	 * Prints the page. WordPress has already checked the capability (Capabilities::PRODUCTS, D20).
+	 */
+	public function render(): void {
+		// F38 R35 (Task ON5): `?reseteducation` brings the closed intro boxes back; a change, so only with a nonce
+		// (check_admin_referer stops the request when the nonce is wrong).
+		if ( AdminRequest::has( 'reseteducation' ) ) {
+			check_admin_referer( 'affibloom_reseteducation' );
+			$this->intros->reset();
+		}
+		$tab    = AdminRequest::key( 'tab', OpportunityQuery::LINKS );
+		$domain = strtolower( AdminRequest::text( 'domain' ) );
+		$post   = AdminRequest::int( 'post', 0 );
+		$query  = self::query(
+			$tab,
+			AdminRequest::text( 's' ),
+			AdminRequest::key( 'orderby', '' ),
+			AdminRequest::key( 'order', '' ),
+			AdminRequest::int( 'paged', 1 ),
+			AdminRequest::int( 'product', 0 )
+		);
+		$filter = self::filter(
+			AdminRequest::key( 'show', '' ),
+			AdminRequest::key( 'content_type', '' ),
+			AdminRequest::int( 'category', 0 ),
+			AdminRequest::int( 'min_clicks', 0 )
+		);
+		// Detected Links without a domain searches example.com (R22).
+		if ( OpportunityQuery::DOMAIN_LINKS === $query->kind && '' === $domain ) {
+			$domain = 'example.com';
+		}
+		$product = $query->product > 0 ? $this->products->get( $query->product ) : null;
+		// The Domain box shows on Domains and on Detected Links (R23).
+		$box = match ( $query->kind ) {
+			OpportunityQuery::LINKS   => 'links',
+			OpportunityQuery::CONTENT, OpportunityQuery::POST_LINKS => 'content',
+			default                   => 'domains',
+		};
+
+		$this->template->render(
+			'admin/opportunities',
+			array(
+				'query'   => $query,
+				'domain'  => $domain,
+				'list'    => $this->page( $query, $domain, $filter, $post ),
+				'post'    => $post,
+				'filter'  => $filter,
+				// R57, R58 (Task O9): the button is off when the file would be empty.
+				'exports' => OpportunityQuery::CONTENT === $query->kind && null !== $this->export ? $this->export->count( $query, $filter, time() ) : null,
+				'product' => $product,
+				'intro'   => $this->intros->shows( $box ) ? $box : '',
+				'tabs'    => self::tabs(
+					match ( $query->kind ) {
+						OpportunityQuery::DOMAIN_LINKS => OpportunityQuery::DOMAINS,
+						OpportunityQuery::POST_LINKS   => OpportunityQuery::CONTENT,
+						default                        => $query->kind,
+					}
+				),
+			)
+		);
+	}
+
+	/**
+	 * The sub-tabs (D2): Links, Domains, Content.
+	 *
+	 * @param string $current The tab shown.
+	 * @return array{label: string, items: list<array{label: string, url: string, current?: bool}>}
+	 */
+	public static function tabs( string $current ): array {
+		return array(
+			'label' => __( 'Opportunity lists', 'affibloom' ),
+			'items' => array(
+				array(
+					'label'   => __( 'Links', 'affibloom' ),
+					'url'     => self::url( new OpportunityQuery() ),
+					'current' => OpportunityQuery::LINKS === $current,
+				),
+				array(
+					'label'   => __( 'Domains', 'affibloom' ),
+					'url'     => self::url( new OpportunityQuery( '', '', '', 1, 0, OpportunityQuery::DOMAINS ) ),
+					'current' => OpportunityQuery::DOMAINS === $current,
+				),
+				array(
+					'label'   => __( 'Content', 'affibloom' ),
+					'url'     => self::url( new OpportunityQuery( '', '', '', 1, 0, OpportunityQuery::CONTENT ) ),
+					'current' => OpportunityQuery::CONTENT === $current,
+				),
+			),
+		);
+	}
+}

@@ -1,0 +1,124 @@
+/*
+ * The display modal in the editor (F4, Task 23A): the design system's Modal (admin.css, which the editor loads too) on
+ * a root that carries `.affibloom-admin` for the tokens. These rules undo what that class does to a page and add the
+ * steps' parts: the chooser's tiles in two rows of four (R9).
+ */
+.affibloom-admin.affibloom-block-modal {
+	margin: 0;
+	min-height: 0;
+	background: none;
+	/* Over the editor's own panels and popovers. */
+	z-index: 160000;
+}
+.affibloom-block-modal[hidden] { display: none; }
+.affibloom-block-modal .affibloom-modal__panel { max-width: 640px; }
+.affibloom-block-modal .affibloom-modal__close { z-index: 1; }
+.affibloom-block-modal .affibloom-modal-step[hidden] { display: none; }
+
+.affibloom-admin .affibloom-type-tiles {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.affibloom-admin .affibloom-type-tiles li { margin: 0; }
+.affibloom-admin .affibloom-type-tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 112px;
+	padding: 18px 10px 14px;
+	border: 1px solid var(--affibloom-line);
+	border-radius: var(--affibloom-radius-card);
+	background: var(--affibloom-white);
+	color: var(--affibloom-ink-900);
+	font: 600 14px/20px var(--affibloom-font);
+	cursor: pointer;
+	transition: border-color var(--affibloom-ease), background-color var(--affibloom-ease), box-shadow var(--affibloom-ease);
+}
+.affibloom-admin .affibloom-type-tile:hover {
+	border-color: var(--affibloom-brand-600);
+	background: var(--affibloom-brand-25);
+	box-shadow: var(--affibloom-shadow-card);
+}
+.affibloom-admin .affibloom-type-tile:focus-visible { outline: 2px solid var(--affibloom-brand-600); outline-offset: 2px; }
+.affibloom-type-tile__chip { width: 44px; height: 44px; }
+.affibloom-type-tile__chip .affibloom-icon { width: 22px; height: 22px; }
+/* A type whose area comes later: readable, not a button that works, with its "Soon" chip in the corner. */
+
+/* "Choose a Link" (Task 23B): the search across the step, then rows with a 44px picture, the name over its link and
+   Add; page buttons under them (the pager's). */
+.affibloom-admin .affibloom-modal-search { width: 100%; max-width: none; height: 42px; min-height: 42px; }
+.affibloom-admin .affibloom-link-rows { display: grid; min-height: 0; margin: 12px 0 0; padding: 0; list-style: none; }
+.affibloom-admin .affibloom-link-row {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 14px;
+	margin: 0;
+	padding: 12px 0;
+	border-top: 1px solid var(--affibloom-line);
+}
+.affibloom-admin .affibloom-link-row:first-child { border-top: 0; }
+.affibloom-link-row__picture {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	overflow: hidden;
+	border: 1px solid var(--affibloom-line);
+	border-radius: var(--affibloom-radius-control);
+	background: var(--affibloom-white);
+	color: var(--affibloom-ink-400);
+}
+.affibloom-link-row__picture img { width: 100%; height: 100%; object-fit: contain; }
+.affibloom-link-row__text { display: grid; gap: 2px; min-width: 0; }
+.affibloom-link-row__name { overflow: hidden; color: var(--affibloom-ink-900); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.affibloom-admin .affibloom-link-row__url { overflow: hidden; color: var(--affibloom-ink-500); font-size: 12px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.affibloom-admin .affibloom-link-row__url:hover { color: var(--affibloom-brand-600); text-decoration: underline; }
+/* "Choose a Group" (Task 23D): the rows of "Choose a Link" with a group chip and the link count under the name. */
+.affibloom-admin .affibloom-group-row__chip { border: 0; background: var(--affibloom-brand-50); color: var(--affibloom-brand-600); }
+.affibloom-group-row__count { color: var(--affibloom-ink-500); font-size: 12px; }
+/* Task 23E: a head with an action beside its title (Create Group, Add Group); the group's name as a link-like button;
+   the dialogs stacked over the display modal; Select and "Added". */
+.affibloom-block-modal .affibloom-modal__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.affibloom-block-modal .affibloom-modal__head .affibloom-modal__intro { flex: 1 0 100%; margin: 0; }
+.affibloom-modal__head-action { margin-left: auto; }
+.affibloom-admin.affibloom-sub-modal { z-index: 160010; }
+.affibloom-sub-modal .affibloom-modal__panel { max-width: 560px; }
+.affibloom-admin .affibloom-link-row__open {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--affibloom-brand-600);
+	text-align: left;
+	cursor: pointer;
+}
+.affibloom-admin .affibloom-link-row__open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.affibloom-select-button .affibloom-icon { display: none; }
+.affibloom-admin .affibloom-select-button.is-added { border-color: var(--affibloom-brand-line); background: var(--affibloom-brand-50); color: var(--affibloom-brand-600); opacity: 1; }
+.affibloom-select-button.is-added .affibloom-icon { display: block; }
+.affibloom-add-error { margin: 10px 0 0; }
+.affibloom-modal-form { display: grid; gap: 18px; }
+.affibloom-link-rows__message { margin: 16px 0 4px; color: var(--affibloom-ink-600); text-align: center; }
+.affibloom-modal-pages { justify-content: center; margin-top: 12px; }
+.affibloom-admin .affibloom-modal-pages button.page-numbers { cursor: pointer; }
+
+@media (max-width: 600px) {
+	.affibloom-admin .affibloom-type-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A refused field (design system, "Text field"): the danger border with its message under it. */
+.affibloom-admin .affibloom-modal-form .affibloom-input[aria-invalid="true"] { border-color: var(--affibloom-danger-700); }
+
+/* The quick detail (Task 23G): a wide dialog whose body is the framed product page. */
+.affibloom-quick-detail .affibloom-modal__panel { display: flex; flex-direction: column; max-width: 1440px; height: calc(100vh - 48px); max-height: none; overflow: hidden; }
+.affibloom-quick-detail__frame { flex: 1 1 auto; min-height: 0; border-top: 1px solid var(--affibloom-line); background: var(--affibloom-page); }
+.affibloom-quick-detail__page { display: block; width: 100%; height: 100%; border: 0; }
+.affibloom-quick-detail__error { flex: 1 1 auto; margin: 0; }

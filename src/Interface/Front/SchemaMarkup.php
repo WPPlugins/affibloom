@@ -1,0 +1,182 @@
+<?php
+/**
+ * Prints the Product structured data of the first box in a post that asks for it.
+ *
+ * @package Affibloom
+ */
+
+declare( strict_types=1 );
+
+namespace Affibloom\Interface\Front;
+
+use Affibloom\Application\Box\BoxBuilder;
+use Affibloom\Application\Box\RepointResolver;
+use Affibloom\Application\Schema\EditorSchema;
+use Affibloom\Domain\Amazon\AmazonProductRepository;
+use Affibloom\Domain\Product\Product;
+use Affibloom\Domain\Product\ProductRepository;
+use Affibloom\Domain\Settings\SettingsRepository;
+use Affibloom\Domain\Shortcode\ShortcodeAttributes;
+use Affibloom\Module;
+use DateTimeImmutable;
+use DateTimeZone;
+use WP_Post;
+
+/**
+ * `wp_head` (F5 R90, AC17; F31 R29, D12): the first box in the post's content, a
+ * Product box block with `schemaReview` or `schemaProsCons` on or an `[affibloom id]` with `schema_review="enable"` or
+ * `schema_pros_cons="enable"` (Task 18S14), prints one `<script type="application/ld+json">`, once per post. It
+ * reads the product's stored name, picture, price, Primary Rating and Pros / Cons, not the box's overrides; the price
+ * and currency attributes replace the price and currency.
+ */
+final class SchemaMarkup implements Module {
+
+	/**
+	 * The block's name.
+	 */
+	private const BLOCK = 'affibloom/product-box';
+
+	/**
+	 * The shortcodes read: Affibloom's only; a migrator converts older ones to `[affibloom]` (deviation 146).
+	 */
+	private const SHORTCODES = array( 'affibloom' );
+
+	/**
+	 * The numbers and the JSON-LD.
+	 *
+	 * @var EditorSchema
+	 */
+	private EditorSchema $schema;
+
+	/**
+	 * Builds the printer.
+	 *
+	 * @param RepointResolver         $products Which product a box draws.
+	 * @param ProductRepository       $catalog  The products, for their fields.
+	 * @param AmazonProductRepository $amazon   The stored Amazon data, for the currency.
+	 * @param SettingsRepository      $settings The site's settings, for the default picture.
+	 * @param BoxBuilder              $builder  The box engine, for the picture rule.
+	 * @param EditorSchema|null       $schema   The schema service; one over the other parts when none is given (Task AG16).
+	 */
+	public function __construct(
+		RepointResolver $products,
+		ProductRepository $catalog,
+		AmazonProductRepository $amazon,
+		SettingsRepository $settings,
+		BoxBuilder $builder,
+		?EditorSchema $schema = null,
+	) {
+		$this->schema = $schema ?? new EditorSchema( $catalog, $amazon, $products, static fn( Product $product ): string => $builder->picture( $product, $settings->get() ) );
+	}
+
+	/**
+	 * Hooks into WordPress.
+	 */
+	public function register(): void {
+		add_action( 'wp_head', array( $this, 'print' ) );
+	}
+
+	/**
+	 * Prints the JSON-LD, or nothing.
+	 */
+	public function print(): void {
+		$post = get_post();
+		if ( ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		$box = self::first_schema_box( parse_blocks( $post->post_content ) );
+		if ( null === $box ) {
+			return;
+		}
+		$json = $this->schema->jsonld(
+			$box['id'],
+			(int) $post->ID,
+			array(
+				'review'    => $box['review'],
+				'pros_cons' => $box['pros_cons'],
+				'price'     => $box['price'],
+				'currency'  => $box['currency'],
+			),
+			new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) )
+		);
+		if ( null === $json ) {
+			return;
+		}
+
+		wp_print_inline_script_tag(
+			$json,
+			array(
+				'type'  => 'application/ld+json',
+				'class' => 'affibloom-schema-markup-output',
+			)
+		);
+	}
+
+	/**
+	 * The first box, in content order and nested blocks included, that enables Review or Pro/Con schema: its product
+	 * ID, which schema it asks for and its price and currency ('' the product's). The search stops at the first box that
+	 * asks; one whose product does not draw prints nothing (the block's rule since F5, kept for the shortcode).
+	 *
+	 * @param array<int, array<string, mixed>> $blocks Parsed blocks.
+	 * @return array{id: int, review: bool, pros_cons: bool, price: string, currency: string}|null
+	 */
+	private static function first_schema_box( array $blocks ): ?array {
+		foreach ( $blocks as $block ) {
+			$attributes = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
+			if ( self::BLOCK === ( $block['blockName'] ?? '' ) ) {
+				if ( ( true === ( $attributes['schemaReview'] ?? false ) || true === ( $attributes['schemaProsCons'] ?? false ) ) && ! empty( $attributes['productId'] ) ) {
+					return array(
+						'id'        => is_numeric( $attributes['productId'] ) ? (int) $attributes['productId'] : 0,
+						'review'    => true === ( $attributes['schemaReview'] ?? false ),
+						'pros_cons' => true === ( $attributes['schemaProsCons'] ?? false ),
+						'price'     => is_string( $attributes['schemaPrice'] ?? null ) ? $attributes['schemaPrice'] : '',
+						'currency'  => is_string( $attributes['schemaPriceCurrency'] ?? null ) ? $attributes['schemaPriceCurrency'] : '',
+					);
+				}
+				continue;
+			}
+			$found = self::first_schema_shortcode( is_string( $block['innerHTML'] ?? null ) ? $block['innerHTML'] : '' );
+			$found = $found ?? ( is_array( $block['innerBlocks'] ?? null ) ? self::first_schema_box( $block['innerBlocks'] ) : null );
+			if ( null !== $found ) {
+				return $found;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The first `[affibloom]` in the text with an `id` and `schema_review="enable"` or `schema_pros_cons="enable"`
+	 * (R29); a shortcode quoted inside a block's attributes (`u0022`) is a copy and is skipped.
+	 *
+	 * @param string $html A block's HTML or a classic post's content.
+	 * @return array{id: int, review: bool, pros_cons: bool, price: string, currency: string}|null
+	 */
+	private static function first_schema_shortcode( string $html ): ?array {
+		if ( ! str_contains( $html, '[' ) || ! preg_match_all( '/' . get_shortcode_regex( self::SHORTCODES ) . '/s', $html, $matches, PREG_SET_ORDER ) ) {
+			return null;
+		}
+		foreach ( $matches as $match ) {
+			if ( str_contains( $match[3], 'u0022' ) ) {
+				continue;
+			}
+			$attributes = ShortcodeAttributes::repaired( shortcode_parse_atts( $match[3] ) );
+			$review     = 'enable' === ( $attributes['schema_review'] ?? '' );
+			$pros_cons  = 'enable' === ( $attributes['schema_pros_cons'] ?? '' );
+			if ( ! ctype_digit( $attributes['id'] ?? '' ) || ( ! $review && ! $pros_cons ) ) {
+				continue;
+			}
+
+			return array(
+				'id'        => (int) $attributes['id'],
+				'review'    => $review,
+				'pros_cons' => $pros_cons,
+				'price'     => $attributes['schema_price'] ?? '',
+				'currency'  => $attributes['schema_price_currency'] ?? '',
+			);
+		}
+
+		return null;
+	}
+}

@@ -1,0 +1,235 @@
+<?php
+/**
+ * The block editor's preview of a display.
+ *
+ * @package Affibloom
+ */
+
+declare( strict_types=1 );
+
+namespace Affibloom\Interface\Rest;
+
+use Affibloom\Application\Fields\FieldsService;
+use Affibloom\Application\Box\RepointResolver;
+use Affibloom\Application\Groups\GroupService;
+use Affibloom\Application\Schema\EditorSchema;
+use Affibloom\Application\Shortcode\ShortcodeCodec;
+use Affibloom\Domain\Amazon\AmazonProductRepository;
+use Affibloom\Domain\Fields\ProductFields;
+use Affibloom\Domain\Product\ProductRepository;
+use DateTimeImmutable;
+use DateTimeZone;
+use Affibloom\Interface\Admin\Capabilities;
+use Affibloom\Interface\Preview\DisplayRenderer;
+use Affibloom\Module;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+/**
+ * POST /editor/preview (F4 D2, R32, Task 23C): one display drawn from a Product box block's attributes, by the block's
+ * own render callback, so the editor shows the HTML the published page will. Only Affibloom's displays, from attributes
+ * that name one (DisplayRequest::names_display); never an arbitrary shortcode.
+ *
+ * The Schema & Structured Data panel (Task 24B; R43-R47): GET /editor/schema reads what a Single display's schema would
+ * say (the review's author, the price and its currency, the rating, Pros and Cons); POST /editor/schema/rating gives a
+ * product without a Primary Rating a rating of 3.5 (R46), a write to the product, never to the post.
+ */
+final class EditorController implements Module {
+
+	/**
+	 * Reads and writes `[affibloom …]` text.
+	 *
+	 * @var ShortcodeCodec
+	 */
+	private ShortcodeCodec $codec;
+
+	/**
+	 * What the schema panel reads.
+	 *
+	 * @var EditorSchema
+	 */
+	private EditorSchema $schema;
+
+	/**
+	 * Builds the controller.
+	 *
+	 * @param ProductRepository       $products The products.
+	 * @param AmazonProductRepository $amazon   The stored Amazon data, for the price and currency.
+	 * @param FieldsService           $fields   The products' fields, for the rating.
+	 * @param GroupService            $groups   The groups, between the block's ID and the shortcode's slug (Task 24C).
+	 * @param ShortcodeCodec|null     $codec    The shortcode codec; one over the groups when none is given (Task AG14).
+	 * @param EditorSchema|null       $schema   The schema service; one over the products when none is given (Task AG16). The panel reads only its numbers.
+	 */
+	public function __construct(
+		ProductRepository $products,
+		AmazonProductRepository $amazon,
+		private FieldsService $fields,
+		private GroupService $groups,
+		?ShortcodeCodec $codec = null,
+		?EditorSchema $schema = null,
+	) {
+		$this->codec  = $codec ?? new ShortcodeCodec( $groups );
+		$this->schema = $schema ?? new EditorSchema( $products, $amazon, new RepointResolver( $products ), static fn(): string => '' );
+	}
+
+	/**
+	 * Hooks into WordPress.
+	 */
+	public function register(): void {
+		add_action( 'rest_api_init', array( $this, 'routes' ) );
+	}
+
+	/**
+	 * Registers the route.
+	 */
+	public function routes(): void {
+		register_rest_route(
+			ProductsController::NAMESPACE,
+			'/editor/preview',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'preview' ),
+				'permission_callback' => static fn(): bool => current_user_can( Capabilities::INSERT_BOXES ),
+				'args'                => array(
+					'attributes' => array(
+						'type'     => 'object',
+						'required' => true,
+					),
+				),
+			)
+		);
+
+		$product = array(
+			'product' => array(
+				'type'     => 'integer',
+				'minimum'  => 1,
+				'required' => true,
+			),
+		);
+		register_rest_route(
+			ProductsController::NAMESPACE,
+			'/editor/schema',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'schema' ),
+				// The review's author is the post's: its editors only (R47).
+				'permission_callback' => static fn( WP_REST_Request $request ): bool => current_user_can( Capabilities::INSERT_BOXES )
+					&& ( 0 === (int) $request['post'] || current_user_can( 'edit_post', (int) $request['post'] ) ),
+				'args'                => $product + array(
+					'post' => array(
+						'type'    => 'integer',
+						'minimum' => 0,
+						'default' => 0,
+					),
+				),
+			)
+		);
+		// The shortcode box (Task 24C; R7, R49): typed `[affibloom …]` text as the block's attributes.
+		register_rest_route(
+			ProductsController::NAMESPACE,
+			'/editor/shortcode',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'shortcode' ),
+				'permission_callback' => static fn(): bool => current_user_can( Capabilities::INSERT_BOXES ),
+				'args'                => array(
+					'text' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+				),
+			)
+		);
+		register_rest_route(
+			ProductsController::NAMESPACE,
+			'/editor/schema/rating',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'rating' ),
+				'permission_callback' => static fn(): bool => current_user_can( Capabilities::PRODUCTS ),
+				'args'                => $product,
+			)
+		);
+	}
+
+	/**
+	 * GET /editor/schema?product=&post=: { author, price, currency, rating, pros, cons } (R43). The price has two
+	 * decimals ('' when the product shows none); the currency is Amazon's for an Amazon product, else USD, as the page's
+	 * JSON-LD reads them (SchemaMarkup).
+	 *
+	 * @param WP_REST_Request $request Request with "product" and "post".
+	 * @phpstan-param WP_REST_Request<array{product: int, post: int}> $request
+	 * @return WP_REST_Response|WP_Error 200, or 404 for a product that is not published.
+	 */
+	public function schema( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$data = $this->schema->fields( (int) $request['product'], (int) $request['post'], new DateTimeImmutable( 'now', new DateTimeZone( 'UTC' ) ) );
+		if ( null === $data ) {
+			return new WP_Error( 'affibloom_not_found', __( 'This product does not exist.', 'affibloom' ), array( 'status' => 404 ) );
+		}
+
+		return new WP_REST_Response( array( 'data' => $data ) );
+	}
+
+	/**
+	 * POST /editor/schema/rating { product }: a rating of 3.5 for a product without a Primary Rating (R46); one that has it
+	 * keeps it. Answers the rating the schema now reads.
+	 *
+	 * @param WP_REST_Request $request Request with "product".
+	 * @phpstan-param WP_REST_Request<array{product: int}> $request
+	 * @return WP_REST_Response|WP_Error 200 { rating }, or 404 for a product that is not published.
+	 */
+	public function rating( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$fields = $this->fields->attach( (int) $request['product'], ProductFields::RATING_ID );
+		if ( null === $fields ) {
+			return new WP_Error( 'affibloom_not_found', __( 'This product does not exist.', 'affibloom' ), array( 'status' => 404 ) );
+		}
+
+		return new WP_REST_Response( array( 'data' => array( 'rating' => $fields->shown_rating() ) ) );
+	}
+
+	/**
+	 * The display's HTML: { html }. '' when the product is gone (the renderer's own rule, F4 edge case 1).
+	 *
+	 * @param WP_REST_Request $request Request with the block's attributes.
+	 * @phpstan-param WP_REST_Request<array{attributes: array<string, mixed>}> $request
+	 * @return WP_REST_Response|WP_Error 200 { data: { html } }; 400 affibloom_invalid_display for attributes that name no display.
+	 */
+	public function preview( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$drawn = DisplayRenderer::for_editor( $this->codec )->draw( (array) $request['attributes'], 0, current_user_can( Capabilities::PRODUCTS ) );
+		if ( null === $drawn ) {
+			return new WP_Error( 'affibloom_invalid_display', __( 'This display cannot be drawn.', 'affibloom' ), array( 'status' => 400 ) );
+		}
+
+		return new WP_REST_Response( array( 'data' => $drawn ) );
+	}
+
+	/**
+	 * POST /editor/shortcode { text }: a typed `[affibloom …]` as the block's attributes (type, product or group,
+	 * overrides). Text that names no product or group, or a group that does not exist, is 400 (F4 edge case 2: the
+	 * preview empties, the sidebar keeps its values).
+	 *
+	 * @param WP_REST_Request $request Request with "text".
+	 * @phpstan-param WP_REST_Request<array{text: string}> $request
+	 * @return WP_REST_Response|WP_Error 200 { type, productId, groupId, tableId, overrides }; 400 affibloom_invalid_display.
+	 */
+	public function shortcode( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+		$display = $this->codec->read( (string) $request['text'] );
+		if ( null === $display ) {
+			return new WP_Error( 'affibloom_invalid_display', __( 'This display cannot be drawn.', 'affibloom' ), array( 'status' => 400 ) );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'data' => array(
+					'type'      => $display['type'],
+					'productId' => $display['product'],
+					'groupId'   => $display['group_id'],
+					'tableId'   => $display['table'],
+					'overrides' => (object) $display['overrides'],
+				),
+			)
+		);
+	}
+}

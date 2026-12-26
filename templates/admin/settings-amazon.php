@@ -1,0 +1,175 @@
+<?php
+/**
+ * Settings → Amazon (the user, 2026-11-13): two columns of cards, Amazon Associates Accounts
+ * on the left, Auto-Monetize Amazon Links and Amazon Preferences on the right, switches left of their labels with
+ * "?" help tips, and Save at the bottom right. Affibloom's colours and type. Controls, order and help texts:
+ * docs/features/F17/requirements.md. The Product Data API card (C1A) sits under Amazon Associates Accounts.
+ *
+ * @package Affibloom
+ * @var array{tab: string, tabs: list<string>, settings: \Affibloom\Domain\Settings\Settings, rest_path: string, notice: string, failed: bool, api: array{state: string, partner_tag: string, version: string, has_credential_id: bool, has_secret: bool, countries: array<string, string>}} $view
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$affibloom_settings      = $view['settings'];
+$affibloom_tracking_rule = '^[a-zA-Z0-9\-_.]+-[0-9]{2,3}$';
+
+// The Amazon Preferences, with their order and help texts. Commission Upgrades,
+// Mobile Deep Linking and Send Readers to Their Local Store are left out: they need a cloud service
+// (deviation 52; decision B4 reversed 2026-11-25).
+// Force changes from link details is left out too: it did not do what its help text said (2026-11-25).
+$affibloom_preferences = array(
+	'show_prime'                      => array( __( 'Show Prime Badge In Displays', 'affibloom' ), __( 'Show a Prime badge beside the price for all eligible Amazon products in your Displays.', 'affibloom' ) ),
+	'show_discount_pricing'           => array( __( 'Show Discount Pricing', 'affibloom' ), __( 'Show the base Amazon price as strikethrough text, followed by the discounted price in bold.', 'affibloom' ) ),
+	'update_pricing_daily'            => array( __( 'Update Amazon pricing daily', 'affibloom' ), __( 'Scan and update all of your Amazon links for the latest price.', 'affibloom' ) ),
+	'pricing_locations_only'          => array( __( 'Only update products with Locations', 'affibloom' ), __( 'When enabled, Amazon pricing and link status checks only run for links that appear in Locations. Turn off to include your full catalog.', 'affibloom' ) ),
+	'keep_title_when_url_replaced'    => array( __( 'Keep Title When URL Is Replaced', 'affibloom' ), __( 'When enabled, replacing the Primary Destination URL will keep the current title. Disable to automatically update the title based on the new destination.', 'affibloom' ) ),
+	'shorten_amazon_links'            => array( __( 'Shorten Amazon affiliate links', 'affibloom' ), __( 'Remove unnecessary attributes from long Amazon affiliate links for a cleaner reader experience.', 'affibloom' ) ),
+	'keep_genius_formatting'          => array( __( 'Keep Geni.us Formatting', 'affibloom' ), __( 'Turn this off to remove geni.us cloaking from all links.', 'affibloom' ) ),
+	'scan_sitestripe_in_post_content' => array( __( 'Scan SiteStripe in post content', 'affibloom' ), __( 'When enabled, post content is scanned for SiteStripe images, iframes, and page-builder data during link detection. Disable for faster scans if you do not use SiteStripe embeds.', 'affibloom' ) ),
+);
+?>
+<div class="wrap affibloom-admin">
+	<?php $this->render( 'admin/partials/header' ); ?>
+
+	<div class="affibloom-page">
+		<?php
+		$this->render(
+			'admin/partials/settings-band',
+			array(
+				'tab'  => $view['tab'],
+				'tabs' => $view['tabs'],
+			)
+		);
+		?>
+
+		<div class="affibloom-page__body">
+			<?php // Saved over REST, staying on the page (settings-save.js; the one save behaviour, deviation 143). ?>
+			<form class="affibloom-settings" method="post" data-save-when-changed data-unsaved-guard data-refresh-values data-rest-save="<?php echo esc_attr( $view['rest_path'] ); ?>"
+				data-failed-text="<?php esc_attr_e( "Try again. For some reason your settings didn't save.", 'affibloom' ); ?>">
+
+				<div class="affibloom-columns">
+					<div class="affibloom-columns__column">
+						<div class="affibloom-card">
+							<div class="affibloom-card__head">
+								<h2 class="affibloom-card__title"><?php esc_html_e( 'Amazon Associates Accounts', 'affibloom' ); ?></h2>
+								<p class="affibloom-card__intro"><?php esc_html_e( "Enter your primary tracking ID and make sure your international accounts are connected with OneLink. It'll automatically send visitors to their local store.", 'affibloom' ); ?></p>
+							</div>
+							<div class="affibloom-card__body affibloom-card__body--fields">
+								<?php $this->render( 'admin/partials/amazon-tracking-id-field', array( 'settings' => $affibloom_settings ) ); ?>
+
+								<?php
+								$this->render(
+									'admin/partials/switch-row',
+									array(
+										'id'      => 'affibloom-setting-multiple_tracking_ids',
+										'name'    => 'settings[multiple_tracking_ids]',
+										'label'   => __( 'Allow Multiple Tracking IDs', 'affibloom' ),
+										'checked' => $affibloom_settings->bool( 'multiple_tracking_ids' ),
+									)
+								);
+								?>
+
+								<div class="affibloom-field affibloom-field--spaced">
+									<label class="affibloom-label" for="affibloom-setting-tracking_id_whitelist"><?php esc_html_e( 'Tracking ID Whitelist', 'affibloom' ); ?></label>
+									<?php // A plain space-separated field; the script turns it into removable tags. ?>
+									<input type="text" class="affibloom-input" id="affibloom-setting-tracking_id_whitelist"
+										name="settings[tracking_id_whitelist]" value="<?php echo esc_attr( $affibloom_settings->string( 'tracking_id_whitelist' ) ); ?>"
+										placeholder="<?php esc_attr_e( 'Select Tracking IDs', 'affibloom' ); ?>" data-tag-list data-tracking-rule="<?php echo esc_attr( $affibloom_tracking_rule ); ?>"
+										<?php /* translators: %s: a tracking ID. */ ?>
+										data-remove-label="<?php esc_attr_e( 'Remove %s', 'affibloom' ); ?>" data-clear-label="<?php esc_attr_e( 'Remove all tracking IDs', 'affibloom' ); ?>"
+										aria-describedby="affibloom-setting-tracking_id_whitelist-hint affibloom-setting-tracking_id_whitelist-error"
+										<?php disabled( ! $affibloom_settings->bool( 'multiple_tracking_ids' ) ); ?>>
+									<p class="affibloom-field__hint" id="affibloom-setting-tracking_id_whitelist-hint" data-tag-hint><?php esc_html_e( 'Separate tracking IDs with spaces.', 'affibloom' ); ?></p>
+									<p class="affibloom-field__error" id="affibloom-setting-tracking_id_whitelist-error" data-live="<?php esc_attr_e( 'This is an invalid Tracking ID', 'affibloom' ); ?>"
+										data-refused="<?php esc_attr_e( 'One of those was not a valid Tracking ID, so the previous list was kept.', 'affibloom' ); ?>" hidden>
+										<?php esc_html_e( 'This is an invalid Tracking ID', 'affibloom' ); ?>
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<?php
+						$this->render(
+							'admin/partials/amazon-api-card',
+							array(
+								'settings' => $affibloom_settings,
+								'api'      => $view['api'],
+							)
+						);
+						?>
+					</div>
+
+					<div class="affibloom-columns__column">
+						<?php
+						$this->render(
+							'admin/partials/amazon-auto-monetize-card',
+							array(
+								'settings' => $affibloom_settings,
+								'import'   => $view['import'] ?? null,
+							)
+						);
+						?>
+
+						<div class="affibloom-card">
+							<div class="affibloom-card__head">
+								<h2 class="affibloom-card__title"><?php esc_html_e( 'Amazon Preferences', 'affibloom' ); ?></h2>
+							</div>
+							<div class="affibloom-card__body affibloom-card__body--fields">
+								<?php
+								foreach ( $affibloom_preferences as $affibloom_key => [ $affibloom_label, $affibloom_help ] ) {
+									$this->render(
+										'admin/partials/switch-row',
+										array(
+											'id'      => 'affibloom-setting-' . $affibloom_key,
+											'name'    => 'settings[' . $affibloom_key . ']',
+											'label'   => $affibloom_label,
+											'checked' => $affibloom_settings->bool( $affibloom_key ),
+											'help'    => $affibloom_help,
+										)
+									);
+								}
+								?>
+								<div class="affibloom-toggle-row">
+									<input type="number" class="affibloom-input affibloom-input--number" id="affibloom-setting-days_before_out_of_stock_alerts"
+										name="settings[days_before_out_of_stock_alerts]" value="<?php echo esc_attr( (string) $affibloom_settings->int( 'days_before_out_of_stock_alerts' ) ); ?>"
+										min="0" max="30" step="1" aria-describedby="affibloom-setting-days_before_out_of_stock_alerts-help">
+									<label class="affibloom-toggle-row__label" for="affibloom-setting-days_before_out_of_stock_alerts"><?php esc_html_e( 'Days before out of stock alerts', 'affibloom' ); ?></label>
+									<?php
+									$this->render(
+										'admin/partials/help',
+										array(
+											'id'    => 'affibloom-setting-days_before_out_of_stock_alerts-help',
+											'text'  => __( 'Only see out-of-stock alerts after this many days have passed.', 'affibloom' ),
+											'label' => __( 'Days before out of stock alerts', 'affibloom' ),
+										)
+									);
+									?>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="affibloom-form-actions">
+					<button type="submit" id="affibloom-settings-save" class="affibloom-button affibloom-button--primary"><?php esc_html_e( 'Save Changes', 'affibloom' ); ?></button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<?php
+	$this->render( 'admin/partials/save-modal' );
+	$this->render( 'admin/partials/unsaved-modal' );
+	$this->render(
+		'admin/partials/toast',
+		array(
+			'message' => $view['notice'],
+			'failed'  => $view['failed'],
+		)
+	);
+	$this->render( 'admin/partials/toast-template' );
+	$this->render( 'admin/partials/amazon-enable-dialog' );
+	?>
+	<?php $this->render( 'admin/partials/footer' ); ?>
+</div>
